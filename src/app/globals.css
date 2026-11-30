@@ -234,13 +234,6 @@ s {
   display: grid;
   place-items: center;
 }
-.gate.is-covered {
-  background: transparent;
-  pointer-events: none;
-}
-.gate.is-covered > :not(.gate-curtain) {
-  display: none;
-}
 .gate-inner {
   position: relative;
   z-index: 3;
@@ -250,6 +243,7 @@ s {
   text-align: center;
   gap: 2.4vh;
   padding: 0 5vw;
+  margin-top: -6vh;
 }
 .gate-logo {
   width: 96px;
@@ -260,7 +254,7 @@ s {
   opacity: 1;
 }
 .gate-title {
-  font-size: min(11.6vw, 21vh);
+  font-size: min(9.4vw, 17vh);
 }
 .gate-line {
   display: block;
@@ -331,59 +325,27 @@ s {
   animation: pop 0.5s var(--ease-pop) both;
   animation-delay: calc(var(--i) * 32ms + 350ms);
 }
-.g-sun { left: 6vw; top: 13vh; width: max(9vw, 74px); animation: spin 40s linear infinite; }
-.g-cloud { animation: drift 9s ease-in-out infinite alternate; }
-.g-cloud-a { right: 5vw; top: 11vh; width: max(19vw, 150px); }
-.g-cloud-b { left: 15vw; top: 40vh; width: max(11vw, 90px); animation-duration: 12s; animation-direction: alternate-reverse; }
-.g-cloud-c { right: 22vw; top: 44vh; width: max(10vw, 80px); animation-duration: 14s; }
-.g-dots { right: 3vw; bottom: 34vh; width: max(12vw, 100px); }
-.g-chev { left: 5vw; bottom: 30vh; width: max(6vw, 54px); rotate: -8deg; }
+.g-sun { left: 6vw; top: 12vh; width: 7vw; }
+.g-cloud-a { right: 6vw; top: 11vh; width: 12vw; }
 .g-sea {
   position: absolute;
-  left: -20vw;
-  bottom: -5vw;
-  animation: sea 14s linear infinite;
+  left: -10vw;
+  bottom: -7.6vw; /* resta visibile una sola fila di onde, sotto i testi */
 }
-.g-boat { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
-.g-boat-a { left: 17vw; bottom: 11vh; width: max(6.5vw, 54px); }
-.g-boat-b { right: 34vw; bottom: 12vh; width: max(5.5vw, 46px); animation-delay: -1.4s; }
+.g-boat-a { left: 12vw; bottom: 7.4vw; width: 5vw; }
 .gate-mascot {
   position: absolute;
   z-index: 4;
-  right: 4vw;
-  bottom: 4vh;
-  width: min(13vw, 25vh);
+  right: 6vw;
+  bottom: 6vw;
+  width: min(9vw, 18vh);
   transition: rotate 0.6s var(--ease-pop), filter 0.4s;
-  transform-origin: 50% 100%;
-}
-.gate-mascot .doodle {
-  animation: bob 2.6s ease-in-out infinite;
   transform-origin: 50% 100%;
 }
 .gate.is-denied .gate-mascot {
   rotate: 14deg;
   filter: grayscale(1);
 }
-.gate-curtain {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 10;
-  background: var(--yellow);
-  transform: translateY(125%);
-}
-.gate-curtain svg {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 13vh;
-  fill: var(--yellow);
-}
-.gc-top { bottom: calc(100% - 1px); }
-.gc-bottom { top: calc(100% - 1px); transform: scaleY(-1); }
-
 /* ============================================================
    HEADER, MENU, CARRELLO
    ============================================================ */
@@ -1335,9 +1297,8 @@ html.gate-open .header {
   .gate-actions { flex-wrap: nowrap; width: 100%; gap: 0.6rem; margin-top: 0.4vh; }
   .gate-actions .btn { flex: 1; padding: 1.15em 0.4em; font-size: 0.8rem; }
   .gate-legal { font-size: 0.74rem; max-width: 32ch; margin-top: 0.4vh; }
-  .g-sun { left: 7vw; top: 8vh; width: 14vw; animation: none; }
-  .g-cloud-a { right: 6vw; top: 8vh; width: 28vw; animation: none; }
-  .g-cloud-b, .g-cloud-c, .g-chev, .g-boat-b, .g-dots { display: none; }
+  .g-sun { left: 7vw; top: 8vh; width: 14vw; }
+  .g-cloud-a { right: 6vw; top: 8vh; width: 28vw; }
   .gate-mascot { right: 7vw; bottom: 4.5vh; width: 20vw; }
   .sea { width: 520vw; --step: 40vw; }
   .g-sea { left: -40vw; bottom: -12vw; }
@@ -2551,4 +2512,107 @@ a.ct-tile:hover {
   .gate-inner { margin-top: -9vh; }
   .gate-mascot { width: 16vw; bottom: 3.5vh; }
   .g-boat-a { width: 10vw; }
+}
+
+/* ============================================================
+   TELEFONO — versione a sé, ferma e leggera
+   (richiesta dell'utente: su telefono le animazioni e i disegni in movimento davano fastidio,
+   la bottiglia 3D era lenta e semitrasparente)
+   ============================================================ */
+.hero-m,
+.pd-bottle-m {
+  display: none;
+}
+@media (max-width: 820px) {
+  /* 1. apertura: schede da sfogliare con la bottiglia vera */
+  .hero { display: none; }
+  .hero-m { display: block; position: relative; transition: background 0.3s; }
+  .hm-row {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hm-row::-webkit-scrollbar { display: none; }
+  .hm-slide {
+    flex: 0 0 100%;
+    min-height: 100svh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    padding: 13vh 6vw 13vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.2vh;
+  }
+  .hm-word { font-size: min(calc(84vw / var(--len)), 12vh); line-height: 1; white-space: nowrap; }
+  .hm-bottle { display: block; flex: 1; min-height: 0; margin: 1.5vh 0; }
+  .hm-bottle img { height: 100%; max-height: 44svh; width: auto; margin: 0 auto; filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.25)); }
+  .hm-kind { font-size: 1.35rem; }
+  .hm-buy { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.4vh; }
+  .hm-buy .hero-price b { font-size: 2rem; }
+  .hm-buy .btn { padding: 1em 1.8em; }
+  .hm-nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 3.5vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+  }
+  .hm-nav button {
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: 2px solid currentColor;
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  .hm-nav button:disabled { opacity: 0.3; }
+  .hm-dots { display: flex; gap: 0.5rem; }
+  .hm-dots i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.3; }
+  .hm-dots i.on { opacity: 1; }
+
+  /* 2. scheda prodotto: fotografia della bottiglia al posto del 3D */
+  .pd-canvas { display: none; }
+  .pd-bottle-m { display: block; position: relative; height: 46svh; width: auto; margin: 22vh auto 4vh; filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.25)); }
+
+  /* 3. tutto fermo: niente comparse a scorrimento, niente disegni che ondeggiano, niente effetti al tocco */
+  [data-reveal]:not(.lines) { opacity: 1; translate: none; transition: none; }
+  .line-in { translate: 0 0; transition: none; }
+  .gate .ch { translate: 0 0; animation: none !important; }
+  .pd-word .ch { translate: 0 0; transition: none; }
+  .pop path { scale: 1; animation: none !important; }
+  .gate-logo, .gate-actions { opacity: 1; translate: none; transition: none; }
+  .doodle, .sea, .g-sea, .ft-sea, .ct-mascot, .ph-d, .vb-cloud, .hero-scroll svg { animation: none !important; }
+  .btn:hover, .st-card:hover, .st-grid-2 .st-card:hover, .wh-cards li:hover, .ct-types button:hover, .ct-types button.on { transform: none; rotate: none; scale: none; }
+  .st-card, .wh-cards li { transition: none !important; }
+
+  /* 4. murale: fascia da sfogliare, senza mascotte che ci cammina davanti */
+  .mu-wall { height: auto; margin-top: 5vh; }
+  .mu-band {
+    width: auto;
+    height: 30vh;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    transform: none !important;
+  }
+  .mu-band::-webkit-scrollbar { display: none; }
+  .mu-band img { scroll-snap-align: start; flex: none; }
+  .mu-walker { display: none; }
+  .mural .arrows { padding: 0 5vw; }
+
+  /* 5. footer: niente scena disegnata, saluto su una riga e più piccolo */
+  .ft-sky { display: none; }
+  .ft-claim { padding: 9vh 5vw 5vh; }
+  .ft-claim .lines { display: flex; flex-wrap: wrap; gap: 0 0.32em; }
+  .ft-claim .line-mask { display: inline-block; }
+  .ft-claim h2 { font-size: 7.1vw; }
+  .ft-claim p { margin-top: 0.8rem; }
+  .ft-grid { padding-top: 4vh; }
 }

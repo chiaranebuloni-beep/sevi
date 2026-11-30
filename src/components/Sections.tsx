@@ -169,15 +169,18 @@ export function Vibe() {
 export function Mural() {
   const { t } = useI18n();
   const root = useRef<HTMLElement>(null);
+  const bandRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const el = root.current!;
-    const band = el.querySelector<HTMLElement>(".mu-band")!;
-    const ctx = gsap.context(() => {
+    const band = bandRef.current!;
+    // movimento legato allo scroll solo su schermi grandi; su telefono la fascia si sfoglia a mano
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 821px)", () => {
       gsap.fromTo(band, { x: () => window.innerWidth * 0.12 }, { x: () => -(band.scrollWidth - window.innerWidth * 0.88), ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true } });
-      gsap.fromTo(".mu-walker", { x: "8vw" }, { x: "30vw", ease: "none", scrollTrigger: { trigger: el, start: "top 70%", end: "bottom top", scrub: true } });
-    }, el);
-    return () => ctx.revert();
+      gsap.fromTo(el.querySelector(".mu-walker"), { x: "8vw" }, { x: "30vw", ease: "none", scrollTrigger: { trigger: el, start: "top 70%", end: "bottom top", scrub: true } });
+    });
+    return () => mm.revert();
   }, []);
   return (
     <section className="mural" ref={root}>
@@ -192,15 +195,16 @@ export function Mural() {
           </span>
         </div>
       </div>
-      <div className="mu-wall" aria-hidden="true">
-        <div className="mu-band">
+      <div className="mu-wall">
+        <div className="mu-band" ref={bandRef} aria-hidden="true">
           {products.map((p) => (
             <img key={p.slug} src={p.mural} alt="" loading="lazy" />
           ))}
         </div>
-        <div className="mu-walker">
+        <div className="mu-walker" aria-hidden="true">
           <Doodle art={zMascot} />
         </div>
+        <Arrows target={bandRef} label={[t.nav.prev, t.nav.next]} />
       </div>
     </section>
   );

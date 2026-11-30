@@ -10,6 +10,7 @@ import { line, reveal, type HeroState } from "@/lib/hero";
 import type { Art } from "@/lib/art";
 import Doodle from "./Doodle";
 import { useCart, useI18n } from "./Providers";
+import { useDesktop } from "@/lib/useDesktop";
 
 import mDots from "@/art/m-dots.json";
 import mChev from "@/art/m-chev.json";
@@ -89,6 +90,7 @@ export default function Hero() {
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState<boolean[]>([true]);
   const [entered, setEntered] = useState(false);
+  const desk = useDesktop();
   const n = products.length;
 
   // l'ingresso parte quando la verifica età è superata
@@ -103,6 +105,7 @@ export default function Hero() {
   }, [state]);
 
   useEffect(() => {
+    if (!desk) return; // su telefono c'è HeroMobile, niente sezione fissata
     const el = root.current!;
     gsap.registerPlugin(ScrollTrigger);
     const backs = el.querySelectorAll<HTMLElement>(".hero-back");
@@ -156,9 +159,11 @@ export default function Hero() {
       st.kill();
       window.removeEventListener("pointermove", move);
     };
-  }, [n, state]);
+  }, [n, state, desk]);
 
   return (
+    <>
+    <HeroMobile />
     <section className={`hero ${entered ? "is-in" : ""}`} ref={root}>
       <div className="hero-stage">
         {products.map((p, i) => (
@@ -181,8 +186,8 @@ export default function Hero() {
         ))}
 
         <div className="hero-canvas">
-          {/* il 3D si carica solo dopo la verifica età: prima rallentava l'ingresso, soprattutto su telefono */}
-          {entered && <BottleCanvas state={state} labels={products.map((p) => p.label + ".webp")} colors={products.map((p) => p.bg)} />}
+          {/* solo su computer, e già pronto dietro la verifica età: così all'ingresso la bottiglia sale subito, senza pause */}
+          {desk && <BottleCanvas state={state} labels={products.map((p) => p.label + ".webp")} colors={products.map((p) => p.bg)} />}
         </div>
 
         {products.map((p, i) => (
@@ -219,6 +224,62 @@ export default function Hero() {
             <path d="M2 7c7-8 12 8 19 0s12 8 19 0 12 8 18 0" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
           </svg>
         </div>
+      </div>
+    </section>
+    </>
+  );
+}
+
+/** Apertura per telefono: una scheda per isola, da sfogliare col dito o con le frecce. Niente 3D né animazioni:
+ *  la bottiglia è la fotografia del modello 3D (public/bottles), nitida e leggera. */
+function HeroMobile() {
+  const { t, lang } = useI18n();
+  const cart = useCart();
+  const row = useRef<HTMLDivElement>(null);
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const el = row.current!;
+    const on = () => setI(Math.round(el.scrollLeft / el.clientWidth));
+    el.addEventListener("scroll", on, { passive: true });
+    return () => el.removeEventListener("scroll", on);
+  }, []);
+  const go = (k: number) => row.current?.scrollTo({ left: k * row.current.clientWidth, behavior: "smooth" });
+  const cur = products[Math.min(products.length - 1, Math.max(0, i))];
+  return (
+    <section className="hero-m" style={{ background: cur.bg, color: cur.fg }}>
+      <div className="hm-row" ref={row}>
+        {products.map((p) => (
+          <article key={p.slug} className="hm-slide" style={{ background: p.bg, color: p.fg, "--bg": p.bg, "--fg": p.fg } as CSSProperties}>
+            <h2 className="display hm-word" style={{ "--len": p.island.length } as CSSProperties}>
+              {p.island}
+            </h2>
+            <Link href={`/${lang}/shop/${p.slug}`} className="hm-bottle" aria-label={`${p.island}, ${p.kind}`}>
+              <img src={`/bottles/${p.slug}.webp`} alt="" />
+            </Link>
+            <h3 className="display hm-kind">{p.kind}</h3>
+            <p className="mono">
+              {p.abv} vol · {p.size}
+            </p>
+            <div className="hm-buy">
+              <div className="hero-price">
+                <s>€{p.compareAt}</s>
+                <b className="display">€{p.price}</b>
+              </div>
+              <button className="btn" onClick={() => cart.add(p.slug)}>
+                {t.shop.add}
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="hm-nav">
+        <button onClick={() => go(i - 1)} disabled={i === 0} aria-label={t.nav.prev}>←</button>
+        <span className="hm-dots" aria-hidden="true">
+          {products.map((p, k) => (
+            <i key={p.slug} className={k === i ? "on" : ""} />
+          ))}
+        </span>
+        <button onClick={() => go(i + 1)} disabled={i === products.length - 1} aria-label={t.nav.next}>→</button>
       </div>
     </section>
   );

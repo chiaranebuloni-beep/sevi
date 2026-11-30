@@ -141,26 +141,21 @@ function Bottle({ state, labels, colors, still = false, lite = false }: { state:
       <group position={[0, -TOTAL_H / 2, 0]}>
         {/* vetro */}
         <mesh geometry={glassGeo}>
-          {lite ? (
-            // telefono: vetro semplice, senza il passaggio di rifrazione che raddoppia il lavoro della scheda grafica
-            <meshPhysicalMaterial color="#ffffff" transparent opacity={0.24} roughness={0.06} metalness={0} envMapIntensity={1.3} depthWrite={false} />
-          ) : (
-            <MeshTransmissionMaterial
-              samples={6}
-              resolution={512}
-              transmission={1}
-              thickness={0.35}
-              roughness={0.04}
-              ior={1.46}
-              chromaticAberration={0.02}
-              anisotropicBlur={0.1}
-              distortion={0}
-              color="#f4fbff"
-              attenuationColor="#e6f6ff"
-              attenuationDistance={3}
-              background={bg}
-            />
-          )}
+          <MeshTransmissionMaterial
+            samples={lite ? 4 : 6}
+            resolution={lite ? 256 : 512}
+            transmission={1}
+            thickness={0.35}
+            roughness={0.04}
+            ior={1.46}
+            chromaticAberration={0.02}
+            anisotropicBlur={0.1}
+            distortion={0}
+            color="#f4fbff"
+            attenuationColor="#e6f6ff"
+            attenuationDistance={3}
+            background={bg}
+          />
         </mesh>
         {/* etichette: una per isola, tagliate dall'onda */}
         {mats.map((m, i) => (
@@ -188,7 +183,7 @@ function Bottle({ state, labels, colors, still = false, lite = false }: { state:
 }
 
 export default function BottleCanvas({ state, labels, colors, still = false }: { state: HeroState; labels: string[]; colors: string[]; still?: boolean }) {
-  // versione leggera per telefoni e tablet: meno pixel, texture piccole, vetro semplice
+  // versione leggera per tablet e schermi touch: meno pixel e texture piccole (sui telefoni il 3D non viene montato)
   const [lite] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 820px), (pointer: coarse)").matches);
   return (
     <Canvas flat dpr={lite ? [1, 1.5] : [1, 2]} camera={{ fov: FOV, position: [0, 0, CAM_Z], near: 0.1, far: 40 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: still, powerPreference: "high-performance" }}>

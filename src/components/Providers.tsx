@@ -75,6 +75,8 @@ export default function Providers({ t, lang, children }: { t: Dict; lang: Lang; 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // su telefoni e tablet lo scorrimento resta quello del sistema: più reattivo e senza lavoro in più
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     const lenis = new Lenis({ lerp: 0.11 });
     scroll.lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);

@@ -7,6 +7,7 @@ import { priceOf, products, sizeLabel, type Product, type Size } from "@/data/pr
 import type { HeroState } from "@/lib/hero";
 import Doodle from "./Doodle";
 import { Footer, Lines, ProductCard, WhaleTeaser } from "./Sections";
+import { useDesktop } from "@/lib/useDesktop";
 import { useCart, useI18n } from "./Providers";
 
 import zMascot from "@/art/z-mascot.json";
@@ -104,6 +105,7 @@ export function ProductPage({ slug }: { slug: Product["slug"] }) {
   const [entered, setEntered] = useState(false);
   const [qty, setQty] = useState(1);
   const [size, setSize] = useState<Size>("50");
+  const desk = useDesktop();
 
   useEffect(() => {
     if (window.location.hash === "#5cl") setSize("5");
@@ -163,8 +165,10 @@ export function ProductPage({ slug }: { slug: Product["slug"] }) {
           ))}
         </div>
         <div className="pd-canvas">
-          {entered && <BottleCanvas state={state} labels={[p.label + ".webp"]} colors={[p.bg]} />}
+          {desk && <BottleCanvas state={state} labels={[p.label + ".webp"]} colors={[p.bg]} />}
         </div>
+        {/* telefono: fotografia del modello 3D al posto del 3D dal vivo */}
+        <img className="pd-bottle-m" src={`/bottles/${p.slug}.webp`} alt={`Sevi ${p.island}, ${p.kind}`} />
         <figure className={`pd-mini ${size === "5" ? "is-on" : ""}`} aria-hidden={size !== "5"}>
           <img src={p.mini.img} alt="" loading="lazy" />
           <figcaption className="mono">{t.product.miniNote}</figcaption>
