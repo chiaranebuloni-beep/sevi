@@ -8,11 +8,8 @@ import Wordmark from "./Wordmark";
 import Doodle from "./Doodle";
 import { useCart, useI18n } from "./Providers";
 
-import sMascot from "@/art/s-mascot.json";
-import sPinkDots from "@/art/s-pinkdots.json";
 import sSun from "@/art/s-sun.json";
-import sWave from "@/art/s-wave.json";
-import zZig from "@/art/z-zig.json";
+import zMascot from "@/art/z-mascot.json";
 
 export default function Header() {
   const { t, lang } = useI18n();
@@ -65,7 +62,6 @@ export default function Header() {
 
       <div className={`menu ${menu ? "is-open" : ""}`} aria-hidden={!menu}>
         <div className="menu-art" aria-hidden="true">
-          <Doodle art={sPinkDots} />
           <Doodle art={sSun} tint="#44b8db" />
         </div>
         <nav className="display">
@@ -76,9 +72,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="menu-art" aria-hidden="true">
-          <Doodle art={zZig} />
-          <Doodle art={sMascot} className="menu-mascot" />
-          <Doodle art={sWave} />
+          <Doodle art={zMascot} className="menu-mascot" halo="#ffffff" />
         </div>
       </div>
 

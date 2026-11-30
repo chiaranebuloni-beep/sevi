@@ -11,6 +11,7 @@ export default function Doodle({
   ink,
   tint,
   recolor,
+  halo,
   pop = false,
 }: {
   art: Art;
@@ -20,10 +21,19 @@ export default function Doodle({
   tint?: string;
   /** Sostituisce singoli colori dell'originale, es. { "#ee3235": "#fff" }. */
   recolor?: Record<string, string>;
+  /** Bordo continuo dietro al disegno, per staccare i tratti neri da un fondo scuro. */
+  halo?: string;
   pop?: boolean;
 }) {
   return (
-    <svg className={`doodle ${pop ? "pop" : ""} ${className}`} viewBox={`0 0 ${art.w} ${art.h}`} style={style} aria-hidden="true">
+    <svg className={`doodle ${pop ? "pop" : ""} ${className}`} viewBox={halo ? `-3 -3 ${art.w + 6} ${art.h + 6}` : `0 0 ${art.w} ${art.h}`} style={style} aria-hidden="true">
+      {halo && (
+        <g fill={halo} stroke={halo} strokeWidth="5" strokeLinejoin="round">
+          {art.paths.map((p, i) => (
+            <path key={i} d={p.d} />
+          ))}
+        </g>
+      )}
       {art.paths.map((p, i) => (
         <path
           key={i}

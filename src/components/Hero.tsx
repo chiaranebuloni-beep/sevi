@@ -26,7 +26,6 @@ import sTown from "@/art/s-town.json";
 import sWave from "@/art/s-wave.json";
 import sZig from "@/art/s-zig.json";
 import sFish from "@/art/s-fish.json";
-import sMascot from "@/art/s-mascot.json";
 import aDots from "@/art/a-dots.json";
 import aChev from "@/art/a-chev.json";
 import aBlob from "@/art/a-blob.json";
@@ -35,7 +34,7 @@ import aMascot from "@/art/a-mascot.json";
 const BottleCanvas = dynamic(() => import("./BottleCanvas"), { ssr: false });
 
 /** Disegni attorno alla bottiglia. Posizioni in % dello schermo, w in "unità" (vw su desktop). */
-type D = { art: Art; x: number; y: number; w: number; rot?: number; front?: boolean; ink?: string; m?: boolean };
+type D = { art: Art; x: number; y: number; w: number; rot?: number; front?: boolean; ink?: string; halo?: string; m?: boolean };
 // Regola: pochi disegni per isola e tutti sotto il titolo (y >= 38), mai sopra la scritta.
 const SETS: D[][] = [
   // MYKONOS
@@ -60,7 +59,7 @@ const SETS: D[][] = [
     { art: sWave, x: 67, y: 56, w: 19, m: true },
     { art: sTown, x: 3, y: 47, w: 22, front: true },
     { art: sFish, x: 62, y: 74, w: 5.5, front: true },
-    { art: sMascot, x: 74, y: 45, w: 6, rot: 4, front: true, m: true },
+    { art: zMascot, x: 74, y: 38, w: 6, rot: 4, front: true, halo: "#ffffff", m: true },
   ],
   // CHIOS
   [
@@ -299,7 +298,7 @@ function Item({ d }: { d: D }) {
       className={`hero-doodle ${d.m ? "" : "hide-m"}`}
       style={{ left: `${d.x}%`, top: `${d.y}%`, "--w": d.w, "--rot": `${d.rot ?? 0}deg` } as CSSProperties}
     >
-      <Doodle art={d.art} ink={d.ink} />
+      <Doodle art={d.art} ink={d.ink} halo={d.halo} />
     </div>
   );
 }
