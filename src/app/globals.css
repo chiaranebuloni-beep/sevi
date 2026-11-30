@@ -1926,8 +1926,8 @@ html.gate-open .header {
 }
 .ab-horeca {
   position: relative;
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--blue);
+  color: #fff;
   padding: 16vh 5vw;
   display: flex;
   flex-direction: column;

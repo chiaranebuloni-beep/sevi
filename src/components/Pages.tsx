@@ -398,7 +398,7 @@ export function AboutPage() {
           <Lines lines={t.about.horecaTitle} />
         </h2>
         <p data-reveal>{t.about.horeca}</p>
-        <Link className="btn btn-dark" href={`/${lang}/locali`} data-reveal>
+        <Link className="btn btn-light" href={`/${lang}/locali`} data-reveal>
           {t.about.horecaCta}
         </Link>
         <Doodle art={aChev} className="ab-chev" />
