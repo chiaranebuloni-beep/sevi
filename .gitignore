@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.env*
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
+.snap
+
+# Il repository è pubblico: restano solo in locale i materiali del cliente (PDF di stampa, loghi, brief),
+# il font Megion con il suo certificato di licenza e le note di lavoro.
+riferimenti/
+src/fonts/
+CLAUDE.md
+.claude/
+.vercel
