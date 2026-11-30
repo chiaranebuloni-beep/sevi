@@ -5,7 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { extras, linePrice, products, sizeLabel } from "@/data/products";
 import Wordmark from "./Wordmark";
+import Doodle from "./Doodle";
 import { useCart, useI18n } from "./Providers";
+
+import sMascot from "@/art/s-mascot.json";
+import sPinkDots from "@/art/s-pinkdots.json";
+import sSun from "@/art/s-sun.json";
+import sWave from "@/art/s-wave.json";
+import zZig from "@/art/z-zig.json";
 
 export default function Header() {
   const { t, lang } = useI18n();
@@ -57,6 +64,10 @@ export default function Header() {
       </header>
 
       <div className={`menu ${menu ? "is-open" : ""}`} aria-hidden={!menu}>
+        <div className="menu-art" aria-hidden="true">
+          <Doodle art={sPinkDots} />
+          <Doodle art={sSun} tint="#44b8db" />
+        </div>
         <nav className="display">
           {links.map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1}>
@@ -64,6 +75,11 @@ export default function Header() {
             </Link>
           ))}
         </nav>
+        <div className="menu-art" aria-hidden="true">
+          <Doodle art={zZig} />
+          <Doodle art={sMascot} className="menu-mascot" />
+          <Doodle art={sWave} />
+        </div>
       </div>
 
       <div className={`cart-veil ${cart.open ? "is-open" : ""}`} onClick={() => cart.setOpen(false)} />
