@@ -820,12 +820,16 @@ html.gate-open .header {
   color: var(--blue);
   margin-bottom: 1.6rem;
 }
+/* colori della mascotte: nero del tratto, azzurro delle righe, giallo del cappello */
 .mf-title {
   font-size: min(5.1vw, 5.6rem);
-  color: var(--blue);
+  color: var(--ink);
 }
-.mf-title .line-mask:nth-child(even) .line-in {
-  color: var(--orange);
+.mf-title .line-mask:nth-child(2) .line-in {
+  color: #36a9e1;
+}
+.mf-title .line-mask:nth-child(4) .line-in {
+  color: #f9b234;
 }
 .mf-side {
   display: flex;
