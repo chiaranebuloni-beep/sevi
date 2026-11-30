@@ -51,7 +51,6 @@ export default function Header() {
               <ellipse cx="19" cy="20.4" rx="1.300" ry="1.900" fill="currentColor" stroke="none" />
               <path d="M27.200 6.600l1.900-1.900M28.600 10.400h2.200M24.300 4.200l.5-2.300" strokeWidth="2.200" />
             </svg>
-            <b className="mono">{cart.count}</b>
           </button>
           <button className="header-burger" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label={menu ? t.nav.close : t.nav.menu}>
             <i />
