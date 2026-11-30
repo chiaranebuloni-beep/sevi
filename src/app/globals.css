@@ -1474,23 +1474,63 @@ html.gate-open .header {
   font-size: 1.08rem;
   max-width: 36ch;
 }
+/* tre riquadri con il bordo, ognuno con il suo disegno su un quadratino colorato */
 .shop-notes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3vw;
+  gap: 1.3vw;
   margin-top: 10vh;
-  padding-top: 5vh;
-  border-top: 2px solid rgba(29, 29, 27, 0.12);
 }
+.shop-notes li {
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  padding: 1.6rem 1.6rem 1.8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.shop-ico {
+  width: 6.4rem;
+  height: 6.4rem;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.6rem;
+}
+.shop-ico .doodle {
+  width: 70%;
+  height: 70%;
+}
+.shop-notes li:nth-child(1) .shop-ico { background: var(--sky); }
+.shop-notes li:nth-child(2) .shop-ico { background: #e7287a; }
+.shop-notes li:nth-child(3) .shop-ico { background: var(--blue); }
 .shop-notes b {
   display: block;
   font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+  line-height: 1.08;
   color: var(--blue);
 }
 .shop-notes span {
   display: block;
   margin-top: 0.6rem;
   opacity: 0.8;
+}
+/* fascia blu delle mignon, a tutta larghezza */
+.shop-minis {
+  background: var(--blue);
+  color: #fff;
+  margin: 11vh -5vw 0;
+  padding: 9vh 5vw;
+}
+.shop-minis .shop-mini-head {
+  margin-top: 0;
+}
+.shop-minis .shop-h {
+  color: #fff;
+}
+.shop-minis .mini-card {
+  color: var(--ink);
+  box-shadow: none;
 }
 
 /* ---------- scheda prodotto ---------- */
@@ -1784,6 +1824,15 @@ html.gate-open .header {
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
+}
+.ab-ico {
+  width: min(11vw, 10rem);
+  height: min(11vw, 10rem);
+  margin-top: auto;
+}
+.ab-ico .doodle {
+  width: 100%;
+  height: 100%;
 }
 .ab-pillars h3 {
   font-size: clamp(1.3rem, 2.1vw, 2.3rem);
@@ -2084,7 +2133,11 @@ a.ct-tile:hover {
   .st-grid-2 .st-tag { display: block; }
   .st-grid-2 .st-body h3 { font-size: 9vw; }
   .st-grid-3 .st-body h3 { font-size: 8vw; }
-  .shop-notes { gap: 2rem; margin-top: 7vh; }
+  .shop-notes { gap: 3vw; margin-top: 7vh; }
+  .shop-notes li { display: grid; grid-template-columns: auto 1fr; column-gap: 1.1rem; align-content: center; padding: 1.1rem; border-radius: 20px; }
+  .shop-ico { grid-row: span 2; width: 4.6rem; height: 4.6rem; border-radius: 16px; margin-bottom: 0; align-self: center; }
+  .shop-notes b { align-self: end; }
+  .shop-notes span { margin-top: 0.4rem; font-size: 0.92rem; }
 
   .pd-hero { display: flex; flex-direction: column; }
   .pd-word { top: 12vh; font-size: min(calc(100vw / var(--len)), 20vh); }
@@ -2103,10 +2156,14 @@ a.ct-tile:hover {
   .pd-mural { height: 24vh; }
 
   .ab-story, .ab-bottle { padding: 10vh 5vw; gap: 5vh; }
-  .ab-story h2, .ab-bottle h2 { font-size: 8vw; }
+  .ab-story h2 { font-size: 8vw; }
   .ab-pillars { padding-bottom: 10vh; gap: 3vw; }
   .ab-pillars article { min-height: 0; }
+  .ab-ico { width: 6.5rem; height: 6.5rem; margin: 0.4rem 0 0.8rem; }
   .ab-sig { width: 16vw; }
+  /* il titolo "La bottiglia" con la firma accanto allargava la pagina oltre lo schermo */
+  .ab-bottle-head { flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+  .ab-bottle h2 { font-size: 7vw; }
   .ab-horeca { padding: 11vh 5vw; }
   .ab-horeca h2 { font-size: 8.4vw; }
   .ab-chev { width: 16vw; bottom: 4vh; right: 5vw; }
@@ -2242,6 +2299,7 @@ a.ct-tile:hover {
   .mini-body h3 { font-size: 5vw; }
   .mini-body .st-buy { flex-direction: column; align-items: flex-start; }
   .shop-mini-head { margin-top: 8vh; }
+  .shop-minis { margin-top: 8vh; padding: 7vh 5vw; }
   .pd-mini { position: relative; right: auto; bottom: auto; width: 40vw; margin: 0 5vw 6vh; display: none; }
   .pd-mini.is-on { display: block; }
 }

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { priceOf, products, sizeLabel, type Product, type Size } from "@/data/products";
 import type { HeroState } from "@/lib/hero";
 import Doodle from "./Doodle";
+import { BottlesIcon, GlassIcon, StillIcon } from "./Icons";
 import { Footer, Lines, ProductCard, WHALE } from "./Sections";
 import { useDesktop } from "@/lib/useDesktop";
 import { useCart, useI18n } from "./Providers";
@@ -26,6 +27,7 @@ import wLogo from "@/art/w-logo.json";
 import wWhale from "@/art/w-whale.json";
 import mGrass from "@/art/m-grass.json";
 import zBoat2 from "@/art/z-boat2.json";
+import aMascot from "@/art/a-mascot.json";
 
 const BottleCanvas = dynamic(() => import("./BottleCanvas"), { ssr: false });
 
@@ -58,6 +60,13 @@ function MiniCard({ p, i }: { p: Product; i: number }) {
 }
 
 /* ============================================================ SHOP */
+/** Disegni dei tre riquadri in fondo allo shop: barca (spedizioni), alambicco (piccoli lotti), bottiglia e mignon. */
+function NoteIcon({ i }: { i: number }) {
+  if (i === 0) return <Doodle art={zBoat} />;
+  if (i === 1) return <StillIcon />;
+  return <BottlesIcon />;
+}
+
 export function ShopPage() {
   const { t } = useI18n();
   return (
@@ -78,19 +87,25 @@ export function ShopPage() {
             <ProductCard key={p.slug} p={p} i={i % 2} bottle />
           ))}
         </div>
-        <div className="shop-mini-head">
-          <h2 className="display shop-h" data-reveal>{t.shopPage.mini}</h2>
-          <p data-reveal>{t.shopPage.miniText}</p>
-        </div>
-        <div className="mini-grid">
-          {products.map((p, i) => (
-            <MiniCard key={p.slug} p={p} i={i} />
-          ))}
+        {/* fascia blu: le foto delle mignon hanno il fondo bianco, sull'avorio non piacevano */}
+        <div className="shop-minis">
+          <div className="shop-mini-head">
+            <h2 className="display shop-h" data-reveal>{t.shopPage.mini}</h2>
+            <p data-reveal>{t.shopPage.miniText}</p>
+          </div>
+          <div className="mini-grid">
+            {products.map((p, i) => (
+              <MiniCard key={p.slug} p={p} i={i} />
+            ))}
+          </div>
         </div>
 
         <ul className="shop-notes">
           {t.shopPage.notes.map((n, i) => (
             <li key={i} data-reveal style={{ "--i": i } as CSSProperties}>
+              <div className="shop-ico" aria-hidden="true">
+                <NoteIcon i={i} />
+              </div>
               <b className="display">{n.t}</b>
               <span>{n.d}</span>
             </li>
@@ -343,6 +358,10 @@ export function AboutPage() {
         {t.about.pillars.map((x, i) => (
           <article key={i} data-reveal style={{ "--i": i, background: colors[i] } as CSSProperties}>
             <span className="mono">0{i + 1}</span>
+            {/* un disegno per pilastro: alambicco, bicchiere, omino di Bsimo */}
+            <div className="ab-ico" aria-hidden="true">
+              {i === 0 ? <StillIcon /> : i === 1 ? <GlassIcon /> : <Doodle art={aMascot} tint="#fff" />}
+            </div>
             <h3 className="display">{x.t}</h3>
             <p>{x.d}</p>
           </article>
