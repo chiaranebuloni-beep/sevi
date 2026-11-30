@@ -35,39 +35,39 @@ import aMascot from "@/art/a-mascot.json";
 const BottleCanvas = dynamic(() => import("./BottleCanvas"), { ssr: false });
 
 /** Disegni attorno alla bottiglia. Posizioni in % dello schermo, w in "unità" (vw su desktop). */
-type D = { art: Art; x: number; y: number; w: number; depth: number; rot?: number; front?: boolean; ink?: string; m?: boolean };
+type D = { art: Art; x: number; y: number; w: number; rot?: number; front?: boolean; ink?: string; m?: boolean };
 // Regola: pochi disegni per isola e tutti sotto il titolo (y >= 38), mai sopra la scritta.
 const SETS: D[][] = [
   // MYKONOS
   [
-    { art: mChev, x: 4, y: 47, w: 15, depth: 22, m: true },
-    { art: mBars, x: 25, y: 49, w: 7, depth: 12 },
-    { art: mDots, x: 85, y: 46, w: 9, depth: 14 },
-    { art: mGrass, x: 62, y: 71, w: 4, depth: 30, front: true },
-    { art: zMascot, x: 72, y: 45, w: 7.5, depth: 46, rot: 5, front: true, m: true },
+    { art: mChev, x: 4, y: 47, w: 15, m: true },
+    { art: mBars, x: 25, y: 49, w: 7 },
+    { art: mDots, x: 85, y: 46, w: 9 },
+    { art: mGrass, x: 62, y: 71, w: 4, front: true },
+    { art: zMascot, x: 72, y: 45, w: 7.5, rot: 5, front: true, m: true },
   ],
   // ZANTE
   [
-    { art: zZig, x: 5, y: 46, w: 10, depth: 20, m: true },
-    { art: zOrange, x: 25, y: 49, w: 6, depth: 10 },
-    { art: zEss, x: 72, y: 50, w: 12, depth: 14, m: true },
-    { art: zLeaf, x: 89, y: 46, w: 4, depth: 28, rot: 10, front: true },
-    { art: zBoat2, x: 63, y: 66, w: 5.5, depth: 38, rot: 4, front: true },
+    { art: zZig, x: 5, y: 46, w: 10, m: true },
+    { art: zOrange, x: 25, y: 49, w: 6 },
+    { art: zEss, x: 72, y: 50, w: 12, m: true },
+    { art: zLeaf, x: 89, y: 46, w: 4, rot: 10, front: true },
+    { art: zBoat2, x: 63, y: 66, w: 5.5, rot: 4, front: true },
   ],
   // SANTORINI
   [
-    { art: sZig, x: 85, y: 47, w: 9.5, depth: 12 },
-    { art: sWave, x: 67, y: 56, w: 19, depth: 18, m: true },
-    { art: sTown, x: 3, y: 47, w: 22, depth: 16, front: true },
-    { art: sFish, x: 62, y: 74, w: 5.5, depth: 40, front: true },
-    { art: sMascot, x: 74, y: 45, w: 6, depth: 44, rot: 4, front: true, m: true },
+    { art: sZig, x: 85, y: 47, w: 9.5 },
+    { art: sWave, x: 67, y: 56, w: 19, m: true },
+    { art: sTown, x: 3, y: 47, w: 22, front: true },
+    { art: sFish, x: 62, y: 74, w: 5.5, front: true },
+    { art: sMascot, x: 74, y: 45, w: 6, rot: 4, front: true, m: true },
   ],
   // CHIOS
   [
-    { art: aBlob, x: 3, y: 48, w: 16, depth: 16, m: true },
-    { art: aDots, x: 24, y: 47, w: 7, depth: 14 },
-    { art: aChev, x: 65, y: 48, w: 4.5, depth: 20, m: true },
-    { art: aMascot, x: 30, y: 59, w: 5.5, depth: 40, rot: -4, front: true },
+    { art: aBlob, x: 3, y: 48, w: 16, m: true },
+    { art: aDots, x: 24, y: 47, w: 7 },
+    { art: aChev, x: 65, y: 48, w: 4.5, m: true },
+    { art: aMascot, x: 30, y: 59, w: 5.5, rot: -4, front: true },
   ],
 ];
 
@@ -151,13 +151,11 @@ export default function Hero() {
     // se è un computer). Senza riordino e ricalcolo, quelle sotto partivano mentre si era ancora tra le isole.
     ScrollTrigger.sort();
     ScrollTrigger.refresh();
-    const stage = el.querySelector<HTMLElement>(".hero-stage")!;
+    // il mouse muove solo la bottiglia: i disegni restano fermi
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       state.px = (e.clientX / window.innerWidth) * 2 - 1;
       state.py = (e.clientY / window.innerHeight) * 2 - 1;
-      stage.style.setProperty("--px", state.px.toFixed(3));
-      stage.style.setProperty("--py", state.py.toFixed(3));
     };
     window.addEventListener("pointermove", move);
     return () => {
@@ -174,7 +172,7 @@ export default function Hero() {
         {products.map((p, i) => (
           <div key={p.slug} className={`hero-layer hero-back ${seen[i] ? "is-active" : ""}`} style={{ background: p.bg, color: p.fg }}>
             {SETS[i].filter((d) => !d.front).map((d, j) => (
-              <Item key={j} d={d} j={j} />
+              <Item key={j} d={d} />
             ))}
             <div className="hero-word display" aria-hidden={active !== i} style={{ "--len": p.island.length } as CSSProperties}>
               {p.island.split("").map((ch, j) => (
@@ -184,7 +182,7 @@ export default function Hero() {
               ))}
             </div>
             {SETS[i].filter((d) => d.front).map((d, j) => (
-              <Item key={j} d={d} j={j + 4} />
+              <Item key={j} d={d} />
             ))}
             {p.slug === "chios" && <img className="hero-tree" src="/art/albero.svg" alt="" />}
           </div>
@@ -295,11 +293,11 @@ function HeroMobile() {
   );
 }
 
-function Item({ d, j }: { d: D; j: number }) {
+function Item({ d }: { d: D }) {
   return (
     <div
       className={`hero-doodle ${d.m ? "" : "hide-m"}`}
-      style={{ left: `${d.x}%`, top: `${d.y}%`, "--w": d.w, "--depth": d.depth, "--rot": `${d.rot ?? 0}deg`, "--n": j } as CSSProperties}
+      style={{ left: `${d.x}%`, top: `${d.y}%`, "--w": d.w, "--rot": `${d.rot ?? 0}deg` } as CSSProperties}
     >
       <Doodle art={d.art} ink={d.ink} />
     </div>

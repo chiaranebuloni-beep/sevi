@@ -631,8 +631,6 @@ html.gate-open .header {
   position: relative;
   height: 100%;
   overflow: hidden;
-  --px: 0;
-  --py: 0;
 }
 .hero-layer {
   position: absolute;
@@ -684,21 +682,11 @@ html.gate-open .header {
 .pd-hero.is-in .pd-word .ch {
   translate: 0 0;
 }
+/* disegni della hero fermi: si muove solo la bottiglia (il movimento col mouse dava mal di testa) */
 .hero-doodle {
   position: absolute;
   width: calc(var(--w) * var(--u));
   rotate: var(--rot);
-  translate: calc(var(--px) * var(--depth) * -1px) calc(var(--py) * var(--depth) * -0.7px);
-  transition: translate 0.9s var(--ease-out);
-}
-.hero-doodle .doodle {
-  scale: 0;
-  transition: scale 0.7s var(--ease-pop) calc(var(--n) * 55ms + 250ms);
-  animation: float 6s ease-in-out infinite;
-  animation-delay: calc(var(--n) * -0.83s);
-}
-.hero.is-in .is-active .hero-doodle .doodle {
-  scale: 1;
 }
 .hero-tree {
   position: absolute;
@@ -768,7 +756,6 @@ html.gate-open .header {
 }
 .hero-scroll svg {
   width: 54px;
-  animation: drift 1.6s ease-in-out infinite alternate;
 }
 
 /* ============================================================
