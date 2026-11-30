@@ -246,14 +246,14 @@ export function ShopStrip() {
 /* ---------- Whale: linea da un litro, in arrivo ---------- */
 // Una card per prodotto, nel colore della sua etichetta: balena e forme colorate sono i vettoriali delle etichette.
 // Il Triple Sec non ha ancora il PDF: usa la balena e i pallini dell'Happy Hour, in giallo.
-const WHALE: { k: string; n: string; v: string; bg: string; whale: Art; shape: Art; map: Record<string, string> }[] = [
+export const WHALE: { k: string; n: string; v: string; bg: string; whale: Art; shape: Art; map: Record<string, string> }[] = [
   { k: "gin", n: "London Dry Gin", v: "38%", bg: "#3ebeb2", whale: wWhale, shape: wTeal, map: { "#3ebeb2": "#ffffff" } },
   { k: "vodka", n: "Vodka", v: "40%", bg: "#c2c4c4", whale: wWhaleV, shape: wGrey, map: { "#c2c4c4": "#ffffff" } },
   { k: "bitter", n: "Bitter", v: "25%", bg: "#ee3235", whale: wWhaleR, shape: wStripes, map: { "#ee3235": "#ffffff" } },
   { k: "happy", n: "Happy Hour", v: "12%", bg: "#f15c27", whale: wWhaleH, shape: wDots, map: { "#f15c27": "#ffffff" } },
   { k: "triple", n: "Triple Sec", v: "25%", bg: "#f2b33d", whale: wWhaleH, shape: wDots, map: { "#f15c27": "#ffffff", "#ee312e": "#ffffff" } },
 ];
-export function WhaleTeaser({ cta = true }: { cta?: boolean }) {
+export function WhaleTeaser() {
   const { t, lang } = useI18n();
   const row = useRef<HTMLUListElement>(null);
   return (
@@ -272,11 +272,9 @@ export function WhaleTeaser({ cta = true }: { cta?: boolean }) {
         </div>
         <div className="wh-side">
           <p className="wh-text" data-reveal>{t.whale.text}</p>
-          {cta && (
-            <Link className="btn btn-light btn-display" href={`/${lang}/locali`} data-reveal>
-              {t.whale.cta}
-            </Link>
-          )}
+          <Link className="btn btn-light btn-display" href={`/${lang}/locali`} data-reveal>
+            {t.whale.cta}
+          </Link>
         </div>
       </div>
       <ul className="wh-cards" ref={row}>

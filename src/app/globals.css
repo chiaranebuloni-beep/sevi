@@ -1879,7 +1879,7 @@ html.gate-open .header {
 }
 .jr-row {
   display: grid;
-  grid-template-columns: 3.5rem 7.5rem 1fr auto;
+  grid-template-columns: 3.5rem 7.2rem 1fr auto;
   gap: 2rem;
   align-items: center;
   padding: 2.3rem 0;
@@ -1890,9 +1890,19 @@ html.gate-open .header {
   color: var(--blue);
   padding-left: 1.4rem;
 }
-.jr-n,
-.jr-c {
+.jr-n {
   opacity: 0.6;
+}
+/* tipo di articolo: quadratino colorato, un colore per tipo */
+.jr-c {
+  display: grid;
+  place-items: center;
+  width: 7.2rem;
+  height: 7.2rem;
+  border-radius: 18px;
+  color: #fff;
+  font-size: 0.7rem;
+  text-align: center;
 }
 .jr-t b {
   display: block;
@@ -1926,10 +1936,6 @@ html.gate-open .header {
   color: #fff;
   border-radius: 26px;
   padding: 2.4rem;
-}
-.ct-box-sky {
-  background: var(--sky);
-  color: var(--ink);
 }
 .ct-form fieldset {
   border: 0;
@@ -1993,6 +1999,13 @@ html.gate-open .header {
 .ct-form select:focus {
   box-shadow: 4px 4px 0 var(--ink);
   translate: -2px -2px;
+}
+/* menu a tendina uguale agli altri campi: senza questo Safari lo disegna basso e squadrato */
+.ct-form select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 3rem;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12' fill='none' stroke='%231d1d1b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l8 8 8-8'/%3E%3C/svg%3E") no-repeat right 1.2rem center / 14px;
 }
 .ct-two {
   display: grid;
@@ -2113,6 +2126,7 @@ a.ct-tile:hover {
 
   .jr-row { grid-template-columns: 1fr; gap: 0.5rem; padding: 1.6rem 0; }
   .jr-n { display: none; }
+  .jr-c { width: auto; height: auto; justify-self: start; padding: 0.6em 0.9em; border-radius: 10px; font-size: 0.64rem; margin-bottom: 0.4rem; }
 
   .ct { padding: 6vh 5vw 10vh; gap: 3vw; }
   .ct-box { padding: 1.4rem; border-radius: 20px; }
@@ -2416,45 +2430,172 @@ a.ct-tile:hover {
   align-self: flex-start;
   margin-top: 2.4rem;
 }
-.vn-line {
-  background: var(--cream);
-  padding: 14vh 5vw;
+/* testata dei locali: testo a sinistra, foto a destra */
+.vn-hero .ph-title {
+  font-size: min(5.4vw, 5.8rem);
 }
-.vn-line h2,
+.vn-photo {
+  position: absolute;
+  right: 6vw;
+  bottom: 9vh;
+  height: min(66vh, 42vw);
+  aspect-ratio: 4 / 5;
+  border-radius: 22px;
+  overflow: hidden;
+  rotate: 2deg;
+}
+.vn-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 820px) {
+  .vn-hero .ph-title { font-size: 8.4vw; }
+  .vn-photo { position: static; height: auto; width: 100%; aspect-ratio: 4 / 3; margin-top: 4vh; rotate: 0deg; border-radius: 18px; }
+}
+.vn-carta {
+  background: var(--cream);
+  padding: 12vh 5vw 4vh;
+}
+.vn-carta h2,
 .vn-form h2 {
   font-size: min(5.1vw, 5.6rem);
   color: var(--blue);
 }
-.vn-grid {
+/* due riquadri: Sevi in blu, Whale in nero */
+.vn-lists {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.3vw;
-  margin-top: 6vh;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 1.2vw;
+  margin-top: 5vh;
 }
-.vn-grid article {
-  border-radius: 24px;
-  padding: 2rem 1.5rem 1.6rem;
+.vn-list {
+  border-radius: 26px;
+  padding: 2.1rem 2.3rem;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.6rem;
-  box-shadow: inset 0 0 0 2px rgba(29, 29, 27, 0.08);
+  color: #fff;
 }
-.vn-grid img {
-  height: 19vw;
-  width: auto;
-  align-self: center;
-  margin-bottom: 1.4rem;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.22));
+.vn-sevi { background: var(--blue); }
+.vn-whale { background: var(--ink); }
+.vn-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.6rem;
 }
-.vn-grid h3 {
-  font-size: clamp(1.05rem, 1.55vw, 1.65rem);
+.vn-list-head h3 {
+  margin: 0;
 }
-.vn-grid p {
+.vn-sevi .vn-list-head h3 {
+  font-size: clamp(1.4rem, 2.4vw, 2.4rem);
+}
+.vn-whale .vn-list-head svg {
+  display: block;
+  width: min(14vw, 190px);
+  height: auto;
+}
+.vn-list ul {
+  list-style: none;
+  margin: 1.6rem 0 0;
+  padding: 0;
+}
+.vn-list li {
+  border-top: 2px solid rgba(255, 255, 255, 0.22);
+}
+.vn-sevi ul {
   flex: 1;
+  display: flex;
+  flex-direction: column;
 }
-.vn-grid .mono {
-  opacity: 0.85;
+.vn-sevi li {
+  flex: 1;
+  display: flex;
+}
+.vn-sevi li a {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.6rem 0;
+}
+/* quadratino nel colore della bottiglia con un disegno della sua etichetta */
+.vn-mark {
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 18px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.vn-mark .doodle {
+  width: 68%;
+  height: 68%;
+}
+.vn-mark img {
+  width: 108%;
+  height: auto;
+  max-width: none;
+}
+.vn-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.vn-item b {
+  font-size: clamp(1rem, 1.45vw, 1.45rem);
+  font-weight: 400;
+}
+.vn-abv {
+  font-size: clamp(1rem, 1.45vw, 1.45rem);
+  white-space: nowrap;
+}
+.vn-sevi li i {
+  font-size: 1.3rem;
+  transition: translate 0.3s var(--ease-out);
+}
+@media (hover: hover) {
+  .vn-sevi li a:hover i {
+    translate: 6px 0;
+  }
+}
+.vn-soon {
+  margin-top: 0.6rem;
+  opacity: 0.7;
+}
+.vn-whale-text {
+  margin-top: 1rem;
+  max-width: 40ch;
+}
+.vn-whale li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+}
+.vn-whale li i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex: none;
+}
+.vn-whale li b {
+  flex: 1;
+  font-size: clamp(0.95rem, 1.2vw, 1.2rem);
+  font-weight: 400;
+}
+.vn-whale li .vn-abv {
+  font-size: clamp(0.95rem, 1.2vw, 1.2rem);
+}
+.vn-whale-art {
+  width: 8rem;
+  height: auto;
+  margin: auto auto 0;
+  padding-top: 1.4rem;
+  box-sizing: content-box;
 }
 .vn-why {
   background: var(--blue);
@@ -2462,7 +2603,14 @@ a.ct-tile:hover {
   padding: 13vh 5vw;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4vw;
+  gap: 1.2vw;
+}
+/* i tre motivi in tre riquadri trasparenti */
+.vn-why > div {
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 26px;
+  padding: 2.1rem;
 }
 .vn-why b {
   display: block;
@@ -2503,13 +2651,20 @@ a.ct-tile:hover {
   .wh-cards { grid-template-columns: 1fr 1fr; gap: 3vw; margin-top: 5vh; }
   .wh-cards li { padding: 1rem; border-radius: 20px; }
   .wh-cards b { font-size: 4.2vw; }
-  .vn-line, .vn-form { padding: 10vh 5vw; }
-  .vn-line h2, .vn-form h2 { font-size: 8.4vw; }
-  .vn-grid { grid-template-columns: 1fr 1fr; gap: 3vw; }
-  .vn-grid article { padding: 1.4rem 1rem 1.2rem; }
-  .vn-grid img { height: 44vw; }
-  .vn-grid h3 { font-size: 4.4vw; }
-  .vn-why { grid-template-columns: 1fr; padding: 10vh 5vw; gap: 5vh; }
+  .vn-carta { padding: 9vh 5vw 2vh; }
+  .vn-form { padding: 10vh 5vw; }
+  .vn-carta h2, .vn-form h2 { font-size: 8.4vw; }
+  .vn-lists { grid-template-columns: 1fr; gap: 4vw; margin-top: 4vh; }
+  .vn-list { padding: 1.6rem 1.3rem; border-radius: 20px; }
+  .vn-whale .vn-list-head svg { width: 140px; }
+  .vn-sevi li a { grid-template-columns: auto 1fr auto; gap: 0.4rem 1rem; }
+  .vn-mark { width: 3.4rem; height: 3.4rem; border-radius: 14px; grid-row: span 2; }
+  .vn-sevi .vn-item { grid-column: 2 / -1; font-size: 0.9rem; }
+  .vn-sevi .vn-abv { grid-column: 2; }
+  .vn-sevi li i { grid-column: 3; }
+  .vn-item b, .vn-abv, .vn-whale li b, .vn-whale li .vn-abv { font-size: 0.95rem; }
+  .vn-why { grid-template-columns: 1fr; padding: 8vh 5vw; gap: 3.5vw; }
+  .vn-why > div { padding: 1.5rem 1.3rem; border-radius: 20px; }
   .vn-form { grid-template-columns: 1fr; gap: 6vh; }
 }
 

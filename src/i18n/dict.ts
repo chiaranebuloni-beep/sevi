@@ -222,6 +222,7 @@ const it = {
     title: ["TUTTO QUELLO", "CHE SERVE", "AL BANCONE"],
     text: "Abbiamo costruito la nostra gamma pensando a chi lavora dietro al bancone: prodotti che funzionano per i cocktail semplici e per quelli più elaborati.",
     cta: "Fatti ricontattare",
+    carta: ["LA CARTA"],
     lineTitle: "Linea Sevi",
     sheet: "Scheda",
     line: {
@@ -465,6 +466,7 @@ const en: Dict = {
     title: ["EVERYTHING", "THE BAR", "NEEDS"],
     text: "We built our range with the people behind the bar in mind: products that work for simple cocktails and for the more elaborate ones.",
     cta: "Ask for a call back",
+    carta: ["THE LIST"],
     lineTitle: "The Sevi range",
     sheet: "Details",
     line: {

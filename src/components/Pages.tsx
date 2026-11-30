@@ -6,7 +6,7 @@ import Link from "next/link";
 import { priceOf, products, sizeLabel, type Product, type Size } from "@/data/products";
 import type { HeroState } from "@/lib/hero";
 import Doodle from "./Doodle";
-import { Footer, Lines, ProductCard, WhaleTeaser } from "./Sections";
+import { Footer, Lines, ProductCard, WHALE } from "./Sections";
 import { useDesktop } from "@/lib/useDesktop";
 import { useCart, useI18n } from "./Providers";
 
@@ -22,8 +22,15 @@ import sPinkDots from "@/art/s-pinkdots.json";
 import sSun from "@/art/s-sun.json";
 import sFish from "@/art/s-fish.json";
 import zSig from "@/art/z-sig.json";
+import wLogo from "@/art/w-logo.json";
+import wWhale from "@/art/w-whale.json";
+import mGrass from "@/art/m-grass.json";
+import zBoat2 from "@/art/z-boat2.json";
 
 const BottleCanvas = dynamic(() => import("./BottleCanvas"), { ssr: false });
+
+/** Un disegno dell'etichetta per riconoscere ogni bottiglia nella carta dei locali (Chios usa l'albero di mastiha). */
+const MARKS = { mykonos: mGrass, zante: zBoat2, santorini: sFish } as const;
 
 /** Mignon da 5 cl: foto dello shop attuale (hanno già le etichette nuove). */
 function MiniCard({ p, i }: { p: Product; i: number }) {
@@ -380,6 +387,9 @@ export function AboutPage() {
 }
 
 /* ============================================================ JOURNAL */
+/** Un colore per ogni tipo di articolo del Journal. Un tipo nuovo, non in elenco, esce nero. */
+const POST_COLORS: Record<string, string> = { News: "#1c6ab0", Evento: "#e7287a", Pillole: "#228f9b", Ricorrenza: "#1d1d1b" };
+
 export function JournalPage() {
   const { t } = useI18n();
   return (
@@ -398,7 +408,9 @@ export function JournalPage() {
         {t.journal.posts.map((a, i) => (
           <a className="jr-row" key={i} href={a.u} target="_blank" rel="noreferrer" data-reveal>
             <span className="mono jr-n">0{i + 1}</span>
-            <span className="mono jr-c">{a.c}</span>
+            <span className="jr-c display" style={{ background: POST_COLORS[a.c] ?? "#1d1d1b" }}>
+              {a.c}
+            </span>
             <span className="jr-t">
               <b className="display">{a.t}</b>
               <span>{a.d}</span>
@@ -532,7 +544,7 @@ export function VenuesPage() {
   const v = t.venues;
   return (
     <main>
-      <section className="ph ph-ink">
+      <section className="ph ph-ink vn-hero">
         <p className="eyebrow mono" data-reveal>{v.eyebrow}</p>
         <h1 className="display ph-title">
           <Lines lines={v.title} />
@@ -541,30 +553,68 @@ export function VenuesPage() {
         <a className="btn btn-light vn-cta" href="#contatto" data-reveal>
           {v.cta}
         </a>
+        {/* foto dai post (amici al tavolo): la testata con il solo testo sembrava vuota */}
+        <figure className="vn-photo" data-reveal>
+          <img src="/photos/8.webp" alt="" />
+        </figure>
       </section>
 
-      <section className="vn-line">
+      {/* un solo listino, impaginato come la carta di un cocktail bar: le card delle bottiglie e la sezione Whale
+          ripetevano la home e lo shop */}
+      <section className="vn-carta">
         <h2 className="display">
-          <Lines lines={[v.lineTitle]} />
+          <Lines lines={v.carta} />
         </h2>
-        <div className="vn-grid">
-          {products.map((p, i) => (
-            <article key={p.slug} data-reveal style={{ "--i": i, background: p.bg, color: p.fg } as CSSProperties}>
-              <img src={`/bottles/${p.slug}.webp`} alt={`Sevi ${p.island}`} loading="lazy" />
-              <h3 className="display">{v.line[p.slug].t}</h3>
-              <p>{v.line[p.slug].d}</p>
-              <span className="mono">
-                {p.abv} vol · 50 cl
-              </span>
-              <Link className="link mono" href={`/${lang}/shop/${p.slug}`}>
-                {v.sheet} →
-              </Link>
-            </article>
-          ))}
+        <div className="vn-lists">
+          <div className="vn-list vn-sevi" data-reveal>
+            <div className="vn-list-head">
+              <h3 className="display">{v.lineTitle}</h3>
+              <span className="mono">50 cl</span>
+            </div>
+            <ul>
+              {products.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/${lang}/shop/${p.slug}`} aria-label={`${v.line[p.slug].t}, ${p.abv} vol. ${v.sheet}`}>
+                    <span className="vn-mark" style={{ background: p.bg }} aria-hidden="true">
+                      {p.slug === "chios" ? <img src="/art/albero.svg" alt="" loading="lazy" /> : <Doodle art={MARKS[p.slug as keyof typeof MARKS]} />}
+                    </span>
+                    <span className="vn-item">
+                      <b className="display">{v.line[p.slug].t}</b>
+                      <span>{v.line[p.slug].d}</span>
+                    </span>
+                    <span className="vn-abv display">{p.abv}</span>
+                    <i aria-hidden="true">→</i>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="vn-list vn-whale" data-reveal style={{ "--i": 1 } as CSSProperties}>
+            <div className="vn-list-head">
+              <h3 aria-label="Whale">
+                <svg viewBox={`0 0 ${wLogo.w} ${wLogo.h}`} aria-hidden="true">
+                  {wLogo.paths.map((x, i) => (
+                    <path key={i} d={x.d} fill="currentColor" />
+                  ))}
+                </svg>
+              </h3>
+              <span className="mono">1 L</span>
+            </div>
+            <p className="vn-soon mono">{t.whale.eyebrow}</p>
+            <p className="vn-whale-text">{t.whale.text}</p>
+            <ul>
+              {WHALE.map((w) => (
+                <li key={w.k}>
+                  <i style={{ background: w.bg }} aria-hidden="true" />
+                  <b className="display">{w.n}</b>
+                  <span className="vn-abv display">{w.v}</span>
+                </li>
+              ))}
+            </ul>
+            <Doodle art={wWhale} tint="#fff" className="vn-whale-art" />
+          </div>
         </div>
       </section>
-
-      <WhaleTeaser cta={false} />
 
       <section className="vn-why">
         {v.why.map((x, i) => (
@@ -599,7 +649,7 @@ export function VenuesPage() {
           </div>
         </div>
         <form
-          className="ct-form ct-box ct-box-sky"
+          className="ct-form ct-box"
           onSubmit={(e) => {
             e.preventDefault();
             setSent(true);
