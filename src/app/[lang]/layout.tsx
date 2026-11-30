@@ -16,12 +16,28 @@ const display = Dela_Gothic_One({ weight: "400", subsets: ["latin"], variable: "
 // Testi: Helvetica Neue, definita in globals.css (font di sistema, non si può incorporare senza licenza).
 // Le scritte piccole in maiuscolo usano Helvetica Neue in grassetto (definita in globals.css): il font monospaziato non piaceva.
 
-export const metadata: Metadata = {
-  title: "SEVI · Premium Spirits",
-  description: "Distillati premium tra tradizione italiana e ispirazione greca. Storia Ellenica, Visione Italiana.",
-  // Bozza: finché il sito non sostituisce quello attuale, i motori di ricerca non devono indicizzarlo. Togliere al lancio.
-  robots: { index: false, follow: false },
+// Indirizzo pubblico: serve per l'immagine di anteprima quando si condivide il link. Cambiarlo al passaggio su sevigin.it.
+const SITE = "https://sevi-phi.vercel.app";
+const TITLE = "SEVI · Premium Spirits";
+const DESCRIPTION = {
+  it: "Distillati premium tra tradizione italiana e ispirazione greca. Storia Ellenica, Visione Italiana.",
+  en: "Premium spirits between Italian craft and Greek inspiration. Hellenic story, Italian vision.",
 };
+
+// L'immagine di anteprima è il file opengraph-image.jpg in questa cartella.
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  const description = lang === "en" ? DESCRIPTION.en : DESCRIPTION.it;
+  return {
+    metadataBase: new URL(SITE),
+    title: TITLE,
+    description,
+    openGraph: { title: TITLE, description, siteName: "SEVI", type: "website", locale: lang === "en" ? "en_GB" : "it_IT" },
+    twitter: { card: "summary_large_image", title: TITLE, description },
+    // Bozza: finché il sito non sostituisce quello attuale, i motori di ricerca non devono indicizzarlo. Togliere al lancio.
+    robots: { index: false, follow: false },
+  };
+}
 export const viewport: Viewport = { themeColor: "#1c6ab0" };
 
 export function generateStaticParams() {
