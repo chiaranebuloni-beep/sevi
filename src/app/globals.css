@@ -2444,8 +2444,11 @@ a.ct-tile:hover {
   margin-top: 6vh;
 }
 @media (max-width: 820px) {
-  .st-grid-2 .st-card { grid-template-columns: 1fr 28%; }
-  .st-grid-2 .st-body { padding: 1.1rem; }
+  /* i testi si fermano prima della bottiglia; prezzo e pulsante stanno sotto, su tutta la larghezza.
+     Con il corpo nella sola prima colonna la riga del prezzo la allargava e spingeva la bottiglia fuori dalla card */
+  .st-grid-2 .st-card { grid-template-columns: minmax(0, 1fr) 28%; }
+  .st-grid-2 .st-body { grid-column: 1 / -1; padding: 1.1rem; }
+  .st-grid-2 .st-body > :not(.st-buy) { margin-right: 26%; }
   .st-grid-2 .st-body h3 { font-size: 7vw; }
   .st-grid-2 .st-buy { flex-direction: row; align-items: center; gap: 1rem; }
 }
@@ -2924,20 +2927,12 @@ a.ct-tile:hover {
   .btn:hover, .st-card:hover, .st-grid-2 .st-card:hover, .wh-cards li:hover, .ct-types button:hover, .ct-types button.on { transform: none; rotate: 0deg; scale: 1; }
   .st-card, .wh-cards li { transition: none !important; }
 
-  /* 4. murale: fascia da sfogliare, senza mascotte che ci cammina davanti */
+  /* 4. murale: un'immagine sola, intera (Mykonos). Le quattro in fila si vedeva che erano attaccate */
   .mu-wall { height: auto; margin-top: 5vh; }
-  .mu-band {
-    width: auto;
-    height: 30vh;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    transform: none !important;
-  }
-  .mu-band::-webkit-scrollbar { display: none; }
-  .mu-band img { scroll-snap-align: start; flex: none; }
+  .mu-band { width: 100%; height: auto; transform: none !important; }
+  .mu-band img { width: 100%; height: auto; }
+  .mu-band img:not(:first-child) { display: none; }
   .mu-walker { display: none; }
-  .mural .arrows { padding: 0 5vw; }
 
   /* 5. footer semplice: niente scena disegnata né saluto in greco. Logo e Instagram, menu, contatti con icone, newsletter */
   .ft-sky, .ft-claim, .ft-h { display: none; }

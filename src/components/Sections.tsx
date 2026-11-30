@@ -150,7 +150,7 @@ export function Mural() {
     gsap.registerPlugin(ScrollTrigger);
     const el = root.current!;
     const band = bandRef.current!;
-    // movimento legato allo scroll solo su schermi grandi; su telefono la fascia si sfoglia a mano
+    // movimento legato allo scroll solo su schermi grandi; su telefono si vede un'etichetta sola, ferma
     const mm = gsap.matchMedia();
     mm.add("(min-width: 821px)", () => {
       gsap.fromTo(band, { x: () => window.innerWidth * 0.12 }, { x: () => -(band.scrollWidth - window.innerWidth * 0.88), ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true } });
@@ -180,7 +180,6 @@ export function Mural() {
         <div className="mu-walker" aria-hidden="true">
           <Doodle art={zMascot} />
         </div>
-        <Arrows target={bandRef} label={[t.nav.prev, t.nav.next]} />
       </div>
     </section>
   );
