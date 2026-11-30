@@ -1589,6 +1589,18 @@ html.gate-open .header {
 .pd-box dt {
   opacity: 0.7;
 }
+/* etichette dentro i riquadri (scheda prodotto, contatti): font dei titoli come pulsanti e menu */
+.pd-box > .mono,
+.pd-box dt,
+.pd-bot li > .mono,
+.pd-serve > .mono,
+.pd-notes .mono,
+.ct-tile > .mono {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  font-size: 0.64rem;
+}
 /* Colori della scheda: quello principale della bottiglia (--bg) e un solo altro dell'etichetta (--p1).
    Il resto sono riquadri con il solo bordo nero: tre colori più il fondo erano troppi. */
 .pd-box-poem {
