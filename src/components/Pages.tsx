@@ -322,19 +322,22 @@ export function AboutPage() {
     <main>
       <section className="ph ph-blue">
         <p className="eyebrow mono" data-reveal>{t.about.eyebrow}</p>
-        <h1 className="display ph-title ab-acro lines" data-reveal>
-          {t.about.title.map((w, i) => (
-            <span className="line-mask" key={i}>
-              <span className="line-in" style={{ "--i": i } as CSSProperties}>
-                <b>{w[0]}</b>
-                {w.slice(1)}
+        {/* titolo e mascotte insieme: da telefono l'omino sta di fianco al titolo, su computer più a destra */}
+        <div className="ab-head">
+          <h1 className="display ph-title ab-acro lines" data-reveal>
+            {t.about.title.map((w, i) => (
+              <span className="line-mask" key={i}>
+                <span className="line-in" style={{ "--i": i } as CSSProperties}>
+                  <b>{w[0]}</b>
+                  {w.slice(1)}
+                </span>
               </span>
-            </span>
-          ))}
-        </h1>
+            ))}
+          </h1>
+          <Doodle art={zMascot} className="ph-d ph-d3 ab-mascot" />
+        </div>
         <p className="ph-text ab-intro" data-reveal>{t.about.intro}</p>
         <Doodle art={sCloud1} className="ph-d ph-d1 ab-cloud" />
-        <Doodle art={zMascot} className="ph-d ph-d3 ab-mascot" />
       </section>
 
       <section className="ab-story">

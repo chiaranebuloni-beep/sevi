@@ -104,7 +104,7 @@ export default function Header() {
                     <button onClick={() => cart.setQty(it.slug, it.size, it.qty + 1)} aria-label="+">+</button>
                   </div>
                 </div>
-                <b className="cart-price mono">€{linePrice(it.slug, it.size) * it.qty}</b>
+                <b className="cart-price display">€{linePrice(it.slug, it.size) * it.qty}</b>
               </div>
             );
           })}

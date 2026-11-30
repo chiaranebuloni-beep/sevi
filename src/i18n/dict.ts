@@ -50,6 +50,7 @@ const it = {
     title: ["SCEGLI", "LA TUA ISOLA"],
     all: "Vai allo shop",
     add: "Aggiungi",
+    more: "Scopri",
     from: "invece di",
   },
   cart: {
@@ -301,6 +302,7 @@ const en: Dict = {
     title: ["PICK", "YOUR ISLAND"],
     all: "Go to the shop",
     add: "Add",
+    more: "Discover",
     from: "was",
   },
   cart: {

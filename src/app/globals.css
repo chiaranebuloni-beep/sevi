@@ -619,8 +619,10 @@ html.gate-open .header {
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.08);
 }
+/* prezzo con il font dei titoli, come il totale */
 .cart-price {
-  font-size: 0.9rem;
+  font-size: 1.15rem;
+  white-space: nowrap;
 }
 .cart-foot {
   padding: 1.2rem 1.5rem 1.5rem;
@@ -1118,8 +1120,16 @@ html.gate-open .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.6rem;
   margin-top: 0.6rem;
+}
+/* pulsante verso la scheda del prodotto: solo bordo, per non confondersi con "Aggiungi" */
+.st-card .st-more {
+  width: 100%; /* sempre su una riga sua, così le card sono tutte uguali */
+  background: transparent;
+  color: var(--fg);
+  border-color: currentColor;
 }
 .st-price {
   display: flex;
@@ -2221,6 +2231,8 @@ a.ct-tile:hover {
   .ph-title { font-size: 8.4vw; }
   .ph-d1 { width: 20vw; bottom: auto; top: 13vh; right: 5vw; }
   .ph-d2, .ph-d3, .ct-d1, .ct-d3 { display: none; }
+  .ab-head { position: relative; }
+  .ab-head .ab-mascot { display: block; right: 0; bottom: 0; width: min(26vw, 8.5rem); }
   .ct-d2 { width: 30vw; right: 5vw; bottom: auto; top: 14vh; }
 
   .st-grid-2, .st-grid-3, .shop-notes, .pd-story, .pd-taste, .ab-story, .ab-pillars, .ab-bottle-grid, .ct, .ct-two { grid-template-columns: 1fr; }
@@ -2245,7 +2257,10 @@ a.ct-tile:hover {
   .pd-specs { grid-template-columns: 1fr 1fr; }
   .pd-specs .pd-box { min-height: 26vw; }
   .pd-bot h2 { font-size: 8.4vw; }
-  .pd-bot ul { grid-template-columns: 1fr 1fr; gap: 3vw; }
+  /* sui telefoni stretti i nomi lunghi (cardamomo, mandarino) allargavano la pagina */
+  .pd-bot ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3vw; }
+  .pd-bot li { padding: 1.1rem 0.9rem; }
+  .pd-bot li:not(.is-secret) b { font-size: min(0.95rem, 3.7vw); }
   .pd-notes li { grid-template-columns: 1fr; gap: 0.3rem; }
   .pd-mural { height: 24vh; }
 

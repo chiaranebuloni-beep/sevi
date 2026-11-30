@@ -212,6 +212,10 @@ export function ProductCard({ p, i, bottle = false }: { p: Product; i: number; b
           <button className="btn btn-small" onClick={() => cart.add(p.slug)}>
             {t.shop.add}
           </button>
+          {/* senza un pulsante, da telefono non si capiva che ogni isola ha la sua scheda */}
+          <Link className="btn btn-small st-more" href={`/${lang}/shop/${p.slug}`}>
+            {t.shop.more} {p.island} →
+          </Link>
         </div>
       </div>
     </article>
