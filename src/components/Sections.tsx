@@ -13,7 +13,6 @@ import zBoat from "@/art/z-boat.json";
 import zSig from "@/art/z-sig.json";
 import aChev from "@/art/a-chev.json";
 import aDots from "@/art/a-dots.json";
-import sCloud1 from "@/art/s-cloud1.json";
 import sCloud3 from "@/art/s-cloud3.json";
 import sSun from "@/art/s-sun.json";
 import sTown from "@/art/s-town.json";
@@ -31,13 +30,19 @@ import wStripes from "@/art/w-stripes.json";
 import wDots from "@/art/w-dots.json";
 import type { Art } from "@/lib/art";
 
-export function Lines({ lines, className = "" }: { lines: string[]; className?: string }) {
+/** Titolo a righe. `hi` = parole da evidenziare con un altro colore (classe `.hi`). */
+export function Lines({ lines, className = "", hi }: { lines: string[]; className?: string; hi?: string[] }) {
+  const mark = (l: string) => {
+    if (!hi?.length) return l;
+    const re = new RegExp(`(${hi.join("|")})`);
+    return l.split(re).map((part, k) => (hi.includes(part) ? <span className="hi" key={k}>{part}</span> : part));
+  };
   return (
     <span className={`lines ${className}`} data-reveal>
       {lines.map((l, i) => (
         <span className="line-mask" key={i}>
           <span className="line-in" style={{ "--i": i } as CSSProperties}>
-            {l}
+            {mark(l)}
           </span>
         </span>
       ))}
@@ -63,7 +68,7 @@ export function Manifesto() {
         <div>
           <p className="eyebrow mono" data-reveal>{t.manifesto.eyebrow}</p>
           <h2 className="display mf-title">
-            <Lines lines={t.manifesto.title} />
+            <Lines lines={t.manifesto.title} hi={["ITALIA", "GRECIA", "ITALY", "GREECE"]} />
           </h2>
         </div>
         <div className="mf-side">
@@ -105,62 +110,33 @@ function Arrows({ target, label }: { target: React.RefObject<HTMLElement | null>
   );
 }
 
-/* ---------- Galleria orizzontale ---------- */
+/* ---------- Galleria: fila di foto da sfogliare con le frecce ---------- */
+// Prima scorreva in orizzontale mentre si scendeva nella pagina: allungava troppo la home, ora si sfoglia a mano.
 const PHOTOS = [4, 8, 6, 2, 9, 7];
 export function Vibe() {
   const { t } = useI18n();
-  const root = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const el = root.current!;
-    const track = trackRef.current!;
-    const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
-    // Su schermi grandi la galleria scorre in orizzontale mentre si scende; su telefono è una fila da sfogliare col dito o con le frecce.
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 821px)", () => {
-      const tween = gsap.to(track, {
-        x: () => -dist(),
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top top", end: () => "+=" + dist(), pin: true, scrub: true, invalidateOnRefresh: true },
-      });
-      gsap.to(el.querySelector(".vb-wave"), { x: () => -dist() * 0.35, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: () => "+=" + dist(), scrub: true, invalidateOnRefresh: true } });
-      el.querySelectorAll<HTMLElement>(".vb-card img").forEach((img) => {
-        gsap.fromTo(img, { xPercent: -6 }, { xPercent: 6, ease: "none", scrollTrigger: { trigger: img, containerAnimation: tween, start: "left right", end: "right left", scrub: true } });
-      });
-    });
-    return () => mm.revert();
-  }, []);
-  const intro = (cls: string) => (
-    <div className={`vb-intro ${cls}`}>
-      <h2 className="display">
-        <Lines lines={t.vibe.title} />
-      </h2>
-      <p data-reveal>{t.vibe.text}</p>
-      <Doodle art={sCloud1} className="vb-cloud" />
-    </div>
-  );
   return (
-    <section className="vibe" ref={root}>
-      <div className="vb-wave" aria-hidden="true">
-        <Sea color="#44b8db" />
+    <section className="vibe">
+      <div className="vb-head">
+        <div className="vb-intro">
+          <h2 className="display">
+            <Lines lines={t.vibe.title} />
+          </h2>
+          <p data-reveal>{t.vibe.text}</p>
+        </div>
+        <Arrows target={trackRef} label={[t.nav.prev, t.nav.next]} />
       </div>
-      {intro("vb-intro-m")}
       <div className="vb-track" ref={trackRef}>
-        {intro("vb-intro-d")}
         {PHOTOS.map((n, i) => (
-          <figure className="vb-card" key={n} style={{ "--r": `${[-3, 2, -1.5, 3, -2.5, 1.5, -2][i]}deg`, "--y": `${[4, -5, 3, -3, 5, -4, 2][i]}vh` } as CSSProperties}>
+          <figure className="vb-card" key={n} style={{ "--r": `${[-2, 1.5, -1, 2, -1.5, 1][i]}deg` } as CSSProperties}>
             <div className="vb-photo">
               <img src={`/photos/${n}.webp`} alt="" loading="lazy" />
             </div>
             <figcaption className="display">{t.vibe.cards[i]}</figcaption>
           </figure>
         ))}
-        <div className="vb-end">
-          <Doodle art={sSun} />
-        </div>
       </div>
-      <Arrows target={trackRef} label={[t.nav.prev, t.nav.next]} />
     </section>
   );
 }
@@ -245,6 +221,7 @@ export function ProductCard({ p, i, bottle = false }: { p: Product; i: number; b
 
 export function ShopStrip() {
   const { t, lang } = useI18n();
+  const row = useRef<HTMLDivElement>(null);
   return (
     <section className="strip">
       <div className="st-head">
@@ -255,11 +232,13 @@ export function ShopStrip() {
           {t.shop.all}
         </Link>
       </div>
-      <div className="st-grid st-grid-2">
+      {/* su telefono le quattro card stanno una di fianco all'altra e si sfogliano, con le frecce sotto */}
+      <div className="st-grid st-grid-2 st-row" ref={row}>
         {products.map((p, i) => (
           <ProductCard key={p.slug} p={p} i={i % 2} bottle />
         ))}
       </div>
+      <Arrows target={row} label={[t.nav.prev, t.nav.next]} />
     </section>
   );
 }
@@ -294,7 +273,7 @@ export function WhaleTeaser({ cta = true }: { cta?: boolean }) {
         <div className="wh-side">
           <p className="wh-text" data-reveal>{t.whale.text}</p>
           {cta && (
-            <Link className="btn btn-light" href={`/${lang}/locali`} data-reveal>
+            <Link className="btn btn-light btn-display" href={`/${lang}/locali`} data-reveal>
               {t.whale.cta}
             </Link>
           )}
@@ -319,9 +298,44 @@ export function WhaleTeaser({ cta = true }: { cta?: boolean }) {
 }
 
 /* ---------- Footer ---------- */
+const ICONS = {
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m3.6 7.4 8.4 6.1 8.4-6.1" />
+    </>
+  ),
+  phone: <path d="M6.6 3.5h2.3l1.4 4-1.9 1.4a11 11 0 0 0 6.7 6.7l1.4-1.9 4 1.4v2.3a2.1 2.1 0 0 1-2.3 2.1A16.6 16.6 0 0 1 4.5 5.8a2.1 2.1 0 0 1 2.1-2.3Z" />,
+  pin: (
+    <>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.400-6.5 11-6.5 11Z" />
+      <circle cx="12" cy="10" r="2.4" />
+    </>
+  ),
+  ig: (
+    <>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+};
+function Ico({ n }: { n: keyof typeof ICONS }) {
+  return (
+    <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONS[n]}
+    </svg>
+  );
+}
+
 export function Footer() {
   const { t, lang } = useI18n();
   const [sent, setSent] = useState(false);
+  const mails: [string, string][] = [
+    [t.contact.general, "info@sevigin.it"],
+    [t.contact.sales, "aleksander@sevigin.it"],
+    [t.contact.admin, "amministrazione@sevigin.it"],
+  ];
   return (
     <footer className="footer">
       <div className="ft-sky" aria-hidden="true">
@@ -338,9 +352,13 @@ export function Footer() {
         <p className="mono" data-reveal>{t.footer.claimSub}</p>
       </div>
       <div className="ft-grid">
-        <div>
-          {/* logo ufficiale completo (sigma, SEVI, Premium Spirits) dal PDF del cliente */}
-          <img className="ft-logo" src="/logo/sevi-premium-spirits.svg" alt="Sevi Premium Spirits" />
+        <div className="ft-brand">
+          {/* logo ufficiale completo (sigma, SEVI, Premium Spirits) in bianco, senza oro: richiesta dell'utente */}
+          <img className="ft-logo" src="/logo/sevi-premium-spirits-white.svg" alt="Sevi Premium Spirits" />
+          <a className="ft-ig" href="https://www.instagram.com/sevi.spirits/" target="_blank" rel="noreferrer">
+            <Ico n="ig" />
+            @sevi.spirits
+          </a>
         </div>
         <nav className="ft-nav">
           <Link href={`/${lang}/shop`}>{t.nav.shop}</Link>
@@ -349,6 +367,32 @@ export function Footer() {
           <Link href={`/${lang}/locali`}>{t.nav.venues}</Link>
           <Link href={`/${lang}/contatti`}>{t.nav.contact}</Link>
         </nav>
+        {/* tutti i contatti, come nella pagina Contatti */}
+        <ul className="ft-contacts">
+          {mails.map(([label, mail]) => (
+            <li key={mail}>
+              <Ico n="mail" />
+              <span>
+                <small className="mono">{label}</small>
+                <a href={`mailto:${mail}`}>{mail}</a>
+              </span>
+            </li>
+          ))}
+          <li>
+            <Ico n="phone" />
+            <span>
+              <small className="mono">{t.contact.phoneL}</small>
+              <a href="tel:+393406549068">+39 340 6549068</a>
+            </span>
+          </li>
+          <li>
+            <Ico n="pin" />
+            <span>
+              <small className="mono">{t.contact.address}</small>
+              A.M.G. S.r.l.s., via Fontana 26, 23885 Calco (LC)
+            </span>
+          </li>
+        </ul>
         <form
           className="ft-news"
           onSubmit={(e) => {
@@ -364,37 +408,6 @@ export function Footer() {
           {sent && <p className="ft-note mono">{t.footer.newsSoon}</p>}
         </form>
       </div>
-      {/* tutti i contatti, come nella pagina Contatti */}
-      <dl className="ft-info">
-        <div>
-          <dt className="mono">{t.contact.general}</dt>
-          <dd><a href="mailto:info@sevigin.it">info@sevigin.it</a></dd>
-        </div>
-        <div>
-          <dt className="mono">{t.contact.sales}</dt>
-          <dd><a href="mailto:aleksander@sevigin.it">aleksander@sevigin.it</a></dd>
-        </div>
-        <div>
-          <dt className="mono">{t.contact.admin}</dt>
-          <dd><a href="mailto:amministrazione@sevigin.it">amministrazione@sevigin.it</a></dd>
-        </div>
-        <div>
-          <dt className="mono">{t.contact.phoneL}</dt>
-          <dd><a href="tel:+393406549068">+39 340 6549068</a></dd>
-        </div>
-        <div>
-          <dt className="mono">Instagram</dt>
-          <dd>
-            <a href="https://www.instagram.com/sevi.spirits/" target="_blank" rel="noreferrer">
-              @sevi.spirits ↗
-            </a>
-          </dd>
-        </div>
-        <div>
-          <dt className="mono">{t.contact.address}</dt>
-          <dd>A.M.G. S.r.l.s., via Fontana 26, 23885 Calco (LC)</dd>
-        </div>
-      </dl>
       <div className="ft-legal mono">
         <span>{t.footer.drink}</span>
         <span>{t.footer.company}</span>

@@ -141,11 +141,16 @@ export default function Hero() {
       pin: true,
       scrub: true,
       invalidateOnRefresh: true,
+      refreshPriority: 10,
       onUpdate: (self) => {
         state.p = self.progress * (n - 1);
         apply();
       },
     });
+    // Questa sezione fissata nasce un attimo dopo le altre animazioni legate allo scroll (aspetta di sapere
+    // se è un computer). Senza riordino e ricalcolo, quelle sotto partivano mentre si era ancora tra le isole.
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
     const stage = el.querySelector<HTMLElement>(".hero-stage")!;
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
@@ -230,13 +235,15 @@ export default function Hero() {
   );
 }
 
-/** Apertura per telefono: una scheda per isola, da sfogliare col dito o con le frecce. Niente 3D né animazioni:
- *  la bottiglia è la fotografia del modello 3D (public/bottles), nitida e leggera. */
+/** Apertura per telefono: una scheda per isola, da sfogliare col dito o con le frecce. Niente 3D né animazioni.
+ *  Dietro la bottiglia (fotografia del modello 3D, public/bottles) c'è la sua etichetta distesa, con i disegni di Bsimo:
+ *  la bottiglia sta esattamente sopra la scritta SEVI dell'etichetta, così la scritta si legge una volta sola. */
 function HeroMobile() {
   const { t, lang } = useI18n();
   const cart = useCart();
   const row = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
+  const n = products.length;
   useEffect(() => {
     const el = row.current!;
     const on = () => setI(Math.round(el.scrollLeft / el.clientWidth));
@@ -244,43 +251,46 @@ function HeroMobile() {
     return () => el.removeEventListener("scroll", on);
   }, []);
   const go = (k: number) => row.current?.scrollTo({ left: k * row.current.clientWidth, behavior: "smooth" });
-  const cur = products[Math.min(products.length - 1, Math.max(0, i))];
+  const cur = products[Math.min(n - 1, Math.max(0, i))];
   return (
     <section className="hero-m" style={{ background: cur.bg, color: cur.fg }}>
       <div className="hm-row" ref={row}>
-        {products.map((p) => (
-          <article key={p.slug} className="hm-slide" style={{ background: p.bg, color: p.fg, "--bg": p.bg, "--fg": p.fg } as CSSProperties}>
+        {products.map((p, k) => (
+          <article key={p.slug} className={`hm-slide ${p.fg === "#ffffff" ? "" : "is-light"}`} style={{ background: p.bg, color: p.fg, "--bg": p.bg, "--fg": p.fg } as CSSProperties}>
             <h2 className="display hm-word" style={{ "--len": p.island.length } as CSSProperties}>
               {p.island}
             </h2>
-            <Link href={`/${lang}/shop/${p.slug}`} className="hm-bottle" aria-label={`${p.island}, ${p.kind}`}>
-              <img src={`/bottles/${p.slug}.webp`} alt="" />
+            <Link href={`/${lang}/shop/${p.slug}`} className="hm-stage" aria-label={`${p.island}, ${p.kind}`}>
+              <span className="hm-mural" style={{ backgroundImage: `url(${p.mural})` }} />
+              <img className="hm-bottle" src={`/bottles/${p.slug}.webp`} alt="" />
             </Link>
-            <h3 className="display hm-kind">{p.kind}</h3>
-            <p className="mono">
-              {p.abv} vol · {p.size}
-            </p>
-            <div className="hm-buy">
+            <div className="hm-info">
+              <div>
+                <h3 className="display hm-kind">{p.kind}</h3>
+                <p className="mono">
+                  {p.abv} vol · {p.size}
+                </p>
+              </div>
               <div className="hero-price">
                 <s>€{p.compareAt}</s>
                 <b className="display">€{p.price}</b>
               </div>
+            </div>
+            <div className="hm-buy">
               <button className="btn" onClick={() => cart.add(p.slug)}>
                 {t.shop.add}
               </button>
+              <button className="hm-arrow" onClick={() => go(k - 1)} disabled={k === 0} aria-label={t.nav.prev}>←</button>
+              <button className="hm-arrow" onClick={() => go(k + 1)} disabled={k === n - 1} aria-label={t.nav.next}>→</button>
             </div>
           </article>
         ))}
       </div>
-      <div className="hm-nav">
-        <button onClick={() => go(i - 1)} disabled={i === 0} aria-label={t.nav.prev}>←</button>
-        <span className="hm-dots" aria-hidden="true">
-          {products.map((p, k) => (
-            <i key={p.slug} className={k === i ? "on" : ""} />
-          ))}
-        </span>
-        <button onClick={() => go(i + 1)} disabled={i === products.length - 1} aria-label={t.nav.next}>→</button>
-      </div>
+      <span className="hm-dots" aria-hidden="true">
+        {products.map((p, k) => (
+          <i key={p.slug} className={k === i ? "on" : ""} />
+        ))}
+      </span>
     </section>
   );
 }

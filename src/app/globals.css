@@ -128,6 +128,13 @@ s {
 .btn:active {
   transform: scale(0.96);
 }
+.btn-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size: 0.86rem;
+  padding: 1.15em 1.7em;
+}
 .btn-light {
   background: #fff;
   color: var(--blue);
@@ -782,16 +789,13 @@ html.gate-open .header {
   color: var(--blue);
   margin-bottom: 1.6rem;
 }
-/* colori della mascotte: nero del tratto, azzurro delle righe, giallo del cappello */
+/* titolo nero; solo Italia e Grecia in azzurro (l'azzurro delle righe della mascotte) */
 .mf-title {
   font-size: min(5.1vw, 5.6rem);
   color: var(--ink);
 }
-.mf-title .line-mask:nth-child(2) .line-in {
+.mf-title .hi {
   color: #36a9e1;
-}
-.mf-title .line-mask:nth-child(4) .line-in {
-  color: #f9b234;
 }
 .mf-side {
   display: flex;
@@ -860,97 +864,97 @@ html.gate-open .header {
 }
 
 /* ============================================================
-   VIBE — galleria orizzontale
+   VIBE — fila di foto da sfogliare
    ============================================================ */
 .vibe {
   position: relative;
-  height: 100vh;
-  height: 100svh;
   background: var(--blue);
   color: #fff;
+  padding: 15vh 0 12vh;
   overflow: hidden;
 }
-.vb-wave {
-  position: absolute;
-  left: -10vw;
-  top: 50%;
-  translate: 0 -50%;
-  opacity: 0.55;
-}
-.vb-wave .sea {
-  width: 520vw;
-}
-.vb-track {
-  position: relative;
+.vb-head {
   display: flex;
-  align-items: center;
-  gap: 6vw;
-  height: 100%;
-  width: max-content;
-  padding: 0 9vw;
-  will-change: transform;
-}
-.vb-intro {
-  position: relative;
-  flex: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 0 5vw;
 }
 .vb-intro h2 {
-  font-size: min(10.5vw, 21vh);
+  font-size: min(6.6vw, 7rem);
 }
 .vb-intro p {
   margin-top: 3vh;
-  max-width: 34ch;
-  font-size: clamp(1.05rem, 1.4vw, 1.4rem);
+  max-width: 38ch;
+  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
 }
-.vb-cloud {
-  position: absolute;
-  right: 0;
-  top: -6%;
-  width: 24%;
-  animation: float 5s ease-in-out infinite;
+.vb-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 2.2vw;
+  padding: 8vh 5vw 5vh;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 5vw;
+  scrollbar-width: none;
+}
+.vb-track::-webkit-scrollbar {
+  display: none;
 }
 .vb-card {
   position: relative;
   flex: none;
-  width: min(48vh, 72vw);
+  width: 23vw;
   rotate: var(--r);
-  translate: 0 var(--y);
+  scroll-snap-align: start;
 }
 .vb-photo {
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: 20px;
-  box-shadow: 0 30px 60px rgba(8, 30, 60, 0.35);
 }
 .vb-photo img {
-  width: 114%;
-  max-width: none;
+  width: 100%;
   height: 100%;
-  margin-left: -7%;
   object-fit: cover;
 }
 .vb-card figcaption {
   position: absolute;
-  left: -7%;
-  bottom: -5%;
-  font-size: min(5.2vh, 3.2rem);
+  left: 5%;
+  bottom: -4%;
+  font-size: clamp(1rem, 1.7vw, 1.9rem);
   white-space: nowrap;
   rotate: -3deg;
 }
 .vb-card:nth-of-type(even) figcaption {
   left: auto;
-  right: -7%;
+  right: 5%;
   bottom: auto;
   top: -4%;
   rotate: 3deg;
   color: var(--yellow);
 }
-.vb-end {
+/* frecce per sfogliare: sempre visibili nella galleria, solo su telefono nelle altre file */
+.arrows {
+  display: none;
+  gap: 0.6rem;
   flex: none;
-  width: 24vh;
 }
-.vb-end .doodle {
-  animation: spin 30s linear infinite;
+.arrows button {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  font-size: 1.3rem;
+  line-height: 1;
+  transition: background 0.2s, color 0.2s;
+}
+.vibe .arrows {
+  display: flex;
+}
+.vibe .arrows button:hover {
+  background: #fff;
+  color: var(--blue);
 }
 
 /* ============================================================
@@ -1140,51 +1144,85 @@ html.gate-open .header {
 }
 .ft-claim p {
   margin-top: 1.2rem;
-  color: var(--yellow);
+  opacity: 0.7;
 }
+/* logo e Instagram, menu, contatti con icone, newsletter. Niente oro: tutto bianco su nero. */
 .ft-grid {
   display: grid;
-  grid-template-columns: 1.1fr 0.8fr 1.7fr;
+  grid-template-columns: 0.9fr 0.6fr 1.3fr 1.5fr;
   gap: 4vw;
-  padding: 5vh 5vw 6vh;
+  align-items: start;
+  padding: 5vh 5vw 7vh;
 }
-.ft-info {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2.4rem 4vw;
-  padding: 5vh 5vw 6vh;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-}
-.ft-info dt {
-  opacity: 0.6;
-  margin-bottom: 0.5rem;
-}
-.ft-info dd {
-  margin: 0;
-  font-size: 1.05rem;
-}
-.ft-info a:hover {
-  color: var(--yellow);
+.ft-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.8rem;
 }
 .ft-logo {
-  width: 170px;
+  width: 150px;
   height: auto;
 }
-.ft-premium {
-  margin-top: 0.8rem;
-  color: #d6ad04;
-  letter-spacing: 0.3em;
+.ico {
+  width: 22px;
+  height: 22px;
+  flex: none;
 }
-.ft-nav,
-.ft-contact {
+.ft-ig {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem 0.55rem 0.75rem;
+  font-size: 0.95rem;
+}
+.ft-nav {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
-.ft-nav a:hover,
-.ft-contact a:hover {
-  color: var(--yellow);
+.ft-contacts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+.ft-contacts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+.ft-contacts .ico {
+  margin-top: 0.2rem;
+}
+.ft-contacts span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.ft-contacts small {
+  font-size: 0.62rem;
+  opacity: 0.55;
+}
+.ft-contacts a {
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .ft-nav a:hover,
+  .ft-contacts a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .ft-ig:hover {
+    background: #fff;
+    color: var(--ink);
+    border-color: #fff;
+  }
 }
 .ft-news label {
   display: block;
@@ -1214,7 +1252,7 @@ html.gate-open .header {
 }
 .ft-note {
   margin-top: 0.8rem;
-  color: var(--yellow);
+  opacity: 0.8;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -1321,16 +1359,12 @@ html.gate-open .header {
   .mf-grid { grid-template-columns: 1fr; gap: 4vh; }
   .mf-title { font-size: 8.8vw; }
   .mf-stats { gap: 1.2rem; }
-  .mf-chev { width: 11vw; left: 8vw; bottom: 19vh; }
+  .mf-chev { width: 11vw; left: 8vw; bottom: 24vw; }
   .mf-dots { display: none; }
-  .mf-walker { width: 20vw; bottom: 9vw; }
-  .mf-shore { height: 26vh; }
+  /* mascotte grande e poco vuoto sotto il pulsante */
+  .mf-walker { width: 30vw; left: 58vw; bottom: 9vw; }
+  .mf-shore { height: 58vw; margin-top: 3vh; }
 
-  .vb-intro h2 { font-size: 10.4vw; }
-  .vb-intro p { max-width: 80vw; }
-  .vb-track { gap: 9vw; padding: 0 8vw; }
-  .vb-card figcaption { font-size: 1.5rem; }
-  .vb-wave .sea { width: 1040vw; }
 
   .mural { padding: 12vh 0 10vh; }
   .mu-head h2 { font-size: 8.6vw; }
@@ -1353,9 +1387,6 @@ html.gate-open .header {
   .ft-fish { width: 11vw; right: 14vw; bottom: 22vw; }
   .ft-sea { left: -40vw; bottom: -15.2vw; }
   .ft-claim h2 { font-size: 11.4vw; }
-  .ft-grid { grid-template-columns: 1fr 1fr; gap: 2.4rem 1.2rem; }
-  .ft-news { grid-column: 1 / -1; }
-  .ft-info { grid-template-columns: 1fr; gap: 1.6rem; }
 
   .ft-legal { flex-direction: column; }
 }
@@ -2052,7 +2083,6 @@ a.ct-tile:hover {
   .ct-tile-wide b.display { font-size: 1.35rem; }
   .ct-types button { flex: 1 1 auto; text-align: center; }
   .ct-form .ct-send { align-self: stretch; }
-  .ft-logo { width: 130px; }
 }
 
 /* ---------- formati: 50 cl e mignon 5 cl ---------- */
@@ -2231,6 +2261,10 @@ a.ct-tile:hover {
 .st-grid-2 .st-buy {
   justify-content: flex-start;
   gap: 1.4rem;
+}
+/* in home, tra titolo/pulsante e card serve aria: il pulsante non deve toccare la prima card */
+.strip .st-grid {
+  margin-top: 6vh;
 }
 @media (max-width: 820px) {
   .st-grid-2 .st-card { grid-template-columns: 1fr 28%; }
@@ -2440,53 +2474,30 @@ a.ct-tile:hover {
   .vn-form { grid-template-columns: 1fr; gap: 6vh; }
 }
 
-/* ---------- frecce per le file da sfogliare (solo telefono) ---------- */
-.arrows {
-  display: none;
-}
-.vb-intro-m {
-  display: none;
-}
+/* ---------- file da sfogliare su telefono ---------- */
 @media (max-width: 820px) {
   .arrows {
     display: flex;
     justify-content: flex-end;
-    gap: 0.6rem;
     margin-top: 1.2rem;
   }
   .arrows button {
     width: 46px;
     height: 46px;
-    border-radius: 999px;
-    border: 2px solid currentColor;
     font-size: 1.2rem;
-    line-height: 1;
   }
   .arrows button:active {
     background: currentColor;
   }
 
-  /* galleria: niente scorrimento agganciato, una fila piccola da sfogliare */
-  .vibe { height: auto; padding: 10vh 0 9vh; overflow: hidden; }
-  .vb-wave { display: none; }
-  .vb-intro-m { display: block; padding: 0 5vw; margin-bottom: 5vh; }
-  .vb-intro-d, .vb-end { display: none; }
-  .vb-track {
-    width: auto;
-    height: auto;
-    gap: 4vw;
-    padding: 3vh 5vw 5vh;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    transform: none !important;
-  }
-  .vb-track::-webkit-scrollbar { display: none; }
-  .vb-card { width: 56vw; translate: none; scroll-snap-align: center; }
-  .vb-card figcaption { font-size: 1.05rem; left: 4%; bottom: -4%; }
-  .vb-card:nth-of-type(even) figcaption { right: 4%; top: -3%; }
-  .vibe .arrows { padding: 0 5vw; margin-top: 0; }
+  /* galleria */
+  .vibe { padding: 10vh 0 8vh; }
+  .vb-head { flex-direction: column; align-items: flex-start; gap: 1.6rem; }
+  .vb-intro h2 { font-size: 10.4vw; }
+  .vb-track { gap: 4vw; padding: 5vh 5vw 5vh; scroll-snap-type: x mandatory; }
+  .vb-card { width: 56vw; scroll-snap-align: center; }
+  .vb-card figcaption { font-size: 1.05rem; }
+  .vibe .arrows { margin-top: 0; }
 
   /* Whale: card piccole in una sola fila da sfogliare */
   .wh-cards {
@@ -2536,44 +2547,50 @@ a.ct-tile:hover {
   }
   .hm-row::-webkit-scrollbar { display: none; }
   .hm-slide {
+    /* altezza della bottiglia: da questa dipendono riquadro dell'etichetta e proporzioni */
+    --bh: min(78vw, 49svh);
     flex: 0 0 100%;
     min-height: 100svh;
     scroll-snap-align: start;
     scroll-snap-stop: always;
-    padding: 13vh 6vw 13vh;
+    padding: max(13vh, 92px) 4vw 40px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
-    gap: 1.2vh;
   }
-  .hm-word { font-size: min(calc(84vw / var(--len)), 12vh); line-height: 1; white-space: nowrap; }
-  .hm-bottle { display: block; flex: 1; min-height: 0; margin: 1.5vh 0; }
-  .hm-bottle img { height: 100%; max-height: 44svh; width: auto; margin: 0 auto; filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.25)); }
-  .hm-kind { font-size: 1.35rem; }
-  .hm-buy { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.4vh; }
-  .hm-buy .hero-price b { font-size: 2rem; }
-  .hm-buy .btn { padding: 1em 1.8em; }
-  .hm-nav {
+  .hm-word { font-size: min(calc(84vw / var(--len)), 9vh); line-height: 1; white-space: nowrap; text-align: center; }
+  /* etichetta distesa dietro la bottiglia. Le proporzioni (60% di altezza, bottiglia al 58,85%) fanno cadere
+     la bottiglia esattamente sopra la scritta SEVI e l'emblema dell'etichetta: non vanno cambiate a occhio */
+  .hm-stage { position: relative; display: block; flex: none; height: var(--bh); width: calc(var(--bh) * 1.167); margin-top: 3vh; }
+  .hm-mural {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 3.5vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1.2rem;
+    top: 28%;
+    height: 60%;
+    border-radius: 16px;
+    box-shadow: 0 0 0 3px currentColor;
+    background-size: 100% 100%;
   }
-  .hm-nav button {
-    width: 46px;
-    height: 46px;
+  .hm-bottle { position: absolute; top: 0; left: 58.85%; height: 100%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.3)); }
+  .hm-info { width: 100%; margin-top: auto; padding-top: 2.4vh; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; text-align: left; }
+  .hm-kind { font-size: 1.1rem; line-height: 1.1; margin-bottom: 0.4rem; }
+  .hm-info .hero-price { flex: none; }
+  .hm-info .hero-price b { font-size: 2.1rem; }
+  .hm-buy { width: 100%; display: flex; align-items: center; gap: 0.6rem; margin-top: 1.6vh; }
+  .hm-buy .btn { flex: 1; padding: 1.05em 1em; color: #1d1d1b; }
+  .hm-slide.is-light .hm-buy .btn { color: var(--bg); }
+  .hm-arrow {
+    flex: none;
+    width: 48px;
+    height: 48px;
     border-radius: 999px;
     border: 2px solid currentColor;
     font-size: 1.2rem;
     line-height: 1;
   }
-  .hm-nav button:disabled { opacity: 0.3; }
-  .hm-dots { display: flex; gap: 0.5rem; }
+  .hm-arrow:disabled { opacity: 0.3; }
+  .hm-dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 0.5rem; }
   .hm-dots i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.3; }
   .hm-dots i.on { opacity: 1; }
 
@@ -2607,12 +2624,32 @@ a.ct-tile:hover {
   .mu-walker { display: none; }
   .mural .arrows { padding: 0 5vw; }
 
-  /* 5. footer: niente scena disegnata, saluto su una riga e più piccolo */
-  .ft-sky { display: none; }
-  .ft-claim { padding: 9vh 5vw 5vh; }
-  .ft-claim .lines { display: flex; flex-wrap: wrap; gap: 0 0.32em; }
-  .ft-claim .line-mask { display: inline-block; }
-  .ft-claim h2 { font-size: 7.1vw; }
-  .ft-claim p { margin-top: 0.8rem; }
-  .ft-grid { padding-top: 4vh; }
+  /* 5. footer semplice: niente scena disegnata né saluto in greco. Logo e Instagram, menu, contatti con icone, newsletter */
+  .ft-sky, .ft-claim { display: none; }
+  .ft-grid { grid-template-columns: 1fr; gap: 0; padding: 7vh 6vw 4vh; }
+  .ft-brand { flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 2.2rem; }
+  .ft-logo { width: 100px; }
+  .ft-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem 1rem; padding: 1.5rem 0; border-top: 1px solid rgba(255, 255, 255, 0.16); border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+  .ft-contacts { padding: 2rem 0; }
+  .ft-news { padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+  .ft-legal { padding: 2.4vh 6vw 3.2vh; }
+
+  /* 6. isole in home: card una di fianco all'altra, da sfogliare, frecce sotto */
+  .st-head { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+  .strip .st-row {
+    display: flex;
+    align-items: stretch;
+    gap: 3vw;
+    margin: 4vh -5vw 0;
+    padding: 0 5vw;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 5vw;
+    scrollbar-width: none;
+  }
+  .strip .st-row::-webkit-scrollbar { display: none; }
+  .strip .st-row .st-card { flex: 0 0 82vw; scroll-snap-align: start; box-shadow: none; }
+  .strip .st-row .st-body h3 { font-size: 6.4vw; }
+  .strip .st-row .st-tag { font-size: 0.95rem; }
+  .strip .st-row .st-buy { gap: 0.8rem; }
 }
