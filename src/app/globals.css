@@ -1301,8 +1301,10 @@ html.gate-open .header {
    ============================================================ */
 @media (max-width: 820px) {
   :root {
-    --u: 2.3vw;
+    /* disegni piccoli su telefono: devono stare ai lati della bottiglia senza toccarla */
+    --u: 1.35vw;
   }
+  .hero-doodle { min-width: 9vw; }
   body {
     font-size: 16px;
   }
@@ -1324,15 +1326,23 @@ html.gate-open .header {
     display: flex;
   }
 
-  .gate-title { font-size: min(15.5vw, 16vh); }
-  .gate-mascot { right: 4vw; bottom: 3vh; width: 27vw; }
-  .gate-actions { flex-direction: column; width: 100%; max-width: 300px; }
-  .g-cloud-b, .g-cloud-c, .g-chev, .g-boat-b { display: none; }
-  .g-dots { bottom: 9vh; right: 1vw; width: 24vw; }
+  /* verifica età su telefono: pochi elementi, ognuno nel suo spazio. In alto sole e nuvola, al centro la domanda,
+     in basso barca, mare e mascotte. Niente che si sovrappone al testo. */
+  .gate { inset: 0 0 auto 0; height: 100dvh; }
+  .gate-inner { gap: 1.7vh; padding: 0 6vw; margin-top: -7vh; }
+  .gate-logo { width: 78px; margin: 0; }
+  .gate-title { font-size: min(14.4vw, 13vh); }
+  .gate-actions { flex-wrap: nowrap; width: 100%; gap: 0.6rem; margin-top: 0.4vh; }
+  .gate-actions .btn { flex: 1; padding: 1.15em 0.4em; font-size: 0.8rem; }
+  .gate-legal { font-size: 0.74rem; max-width: 32ch; margin-top: 0.4vh; }
+  .g-sun { left: 7vw; top: 8vh; width: 14vw; animation: none; }
+  .g-cloud-a { right: 6vw; top: 8vh; width: 28vw; animation: none; }
+  .g-cloud-b, .g-cloud-c, .g-chev, .g-boat-b, .g-dots { display: none; }
+  .gate-mascot { right: 7vw; bottom: 4.5vh; width: 20vw; }
   .sea { width: 520vw; --step: 40vw; }
   .g-sea { left: -40vw; bottom: -12vw; }
   .mf-sea { height: 12vw; }
-  .g-boat-a { left: 10vw; bottom: 6vh; }
+  .g-boat-a { left: 9vw; bottom: 7.5vh; width: 12vw; }
 
   .hero-word { top: 13vh; font-size: min(calc(100vw / var(--len)), 20vh); }
   .hero-info { left: 5vw; right: 5vw; bottom: 15vh; max-width: none; gap: 0.35rem; }
@@ -2533,4 +2543,12 @@ a.ct-tile:hover {
   .wh-cards b { font-size: 3.6vw; }
   .wh-art { margin: 0 0 0.6rem; }
   .hero-tree { display: none; }
+}
+
+/* telefoni bassi: via anche sole e nuvola, per lasciare aria alla domanda */
+@media (max-width: 820px) and (max-height: 700px) {
+  .g-sun, .g-cloud-a { display: none; }
+  .gate-inner { margin-top: -9vh; }
+  .gate-mascot { width: 16vw; bottom: 3.5vh; }
+  .g-boat-a { width: 10vw; }
 }

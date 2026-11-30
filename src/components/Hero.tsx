@@ -57,9 +57,9 @@ const SETS: D[][] = [
   [
     { art: sZig, x: 85, y: 47, w: 9.5, depth: 12 },
     { art: sWave, x: 67, y: 56, w: 19, depth: 18, m: true },
-    { art: sTown, x: 3, y: 47, w: 22, depth: 16, front: true, m: true },
+    { art: sTown, x: 3, y: 47, w: 22, depth: 16, front: true },
     { art: sFish, x: 62, y: 74, w: 5.5, depth: 40, front: true },
-    { art: sMascot, x: 74, y: 45, w: 6, depth: 44, rot: 4, front: true },
+    { art: sMascot, x: 74, y: 45, w: 6, depth: 44, rot: 4, front: true, m: true },
   ],
   // CHIOS
   [
@@ -129,6 +129,8 @@ export default function Hero() {
       }
     };
     apply();
+    // su telefono la barra del browser cambia l'altezza dello schermo mentre si scorre: senza questo la sezione saltava
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const st = ScrollTrigger.create({
       trigger: el,
       start: "top top",
@@ -179,7 +181,8 @@ export default function Hero() {
         ))}
 
         <div className="hero-canvas">
-          <BottleCanvas state={state} labels={products.map((p) => p.label + ".webp")} colors={products.map((p) => p.bg)} />
+          {/* il 3D si carica solo dopo la verifica età: prima rallentava l'ingresso, soprattutto su telefono */}
+          {entered && <BottleCanvas state={state} labels={products.map((p) => p.label + ".webp")} colors={products.map((p) => p.bg)} />}
         </div>
 
         {products.map((p, i) => (

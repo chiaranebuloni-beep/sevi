@@ -1,10 +1,11 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, MeshTransmissionMaterial, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { line, reveal, type HeroState } from "@/lib/hero";
+import { CAP_H, capProfile } from "@/lib/wood";
 
 /* Misure in decimetri, ricavate dalle foto prodotto e dal PDF dell'etichetta (253 x 88 mm). */
 const R = 0.415; // raggio del vetro
@@ -12,7 +13,6 @@ const GLASS_H = 1.335; // altezza del vetro visibile sotto il tappo
 const LABEL_H = 0.878;
 const LABEL_W = 2.532;
 const LABEL_Y0 = 0.25; // base etichetta dal fondo
-const CAP_H = 0.61;
 const TOTAL_H = GLASS_H + CAP_H;
 const FOV = 30;
 const CAM_Z = 6.4;
@@ -40,130 +40,13 @@ function glassProfile() {
   ];
 }
 
-/** Profilo del tappo ricampionato a passo costante, così la texture non si deforma. */
-function capProfile(n = 72) {
-  const raw = [
-    new THREE.Vector2(0.3, 0),
-    new THREE.Vector2(0.405, 0),
-    ...arc(0.405, 0.022, 0.022, -Math.PI / 2, 0, 6),
-    new THREE.Vector2(0.424, 0.08),
-    new THREE.Vector2(0.412, CAP_H - 0.09),
-    ...arc(0.412 - 0.09, CAP_H - 0.09, 0.09, 0, Math.PI / 2, 12),
-    new THREE.Vector2(0, CAP_H),
-  ];
-  const len = [0];
-  for (let i = 1; i < raw.length; i++) len.push(len[i - 1] + raw[i].distanceTo(raw[i - 1]));
-  const total = len[len.length - 1];
-  const out: THREE.Vector2[] = [];
-  let j = 1;
-  for (let i = 0; i < n; i++) {
-    const d = (total * i) / (n - 1);
-    while (j < raw.length - 1 && len[j] < d) j++;
-    const f = (d - len[j - 1]) / Math.max(1e-6, len[j] - len[j - 1]);
-    out.push(new THREE.Vector2().lerpVectors(raw[j - 1], raw[j], THREE.MathUtils.clamp(f, 0, 1)));
-  }
-  return out;
-}
-
-/* ---------- legno di faggio: venature calcolate nello spazio 3D e stese sul tappo ---------- */
-function hash(x: number, y: number, z: number) {
-  const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
-  return s - Math.floor(s);
-}
-function noise(x: number, y: number, z: number) {
-  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-  const xf = x - xi, yf = y - yi, zf = z - zi;
-  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
-  const l = (a: number, b: number, t: number) => a + (b - a) * t;
-  return l(
-    l(l(hash(xi, yi, zi), hash(xi + 1, yi, zi), u), l(hash(xi, yi + 1, zi), hash(xi + 1, yi + 1, zi), u), v),
-    l(l(hash(xi, yi, zi + 1), hash(xi + 1, yi, zi + 1), u), l(hash(xi, yi + 1, zi + 1), hash(xi + 1, yi + 1, zi + 1), u), v),
-    w
-  );
-}
-const fbm = (x: number, y: number, z: number) => noise(x, y, z) * 0.6 + noise(x * 2.1, y * 2.1, z * 2.1) * 0.28 + noise(x * 4.3, y * 4.3, z * 4.3) * 0.12;
-
-function makeWood(profile: THREE.Vector2[]) {
-  const W = 1024, H = 512;
-  const cv = document.createElement("canvas");
-  cv.width = W;
-  cv.height = H;
-  const ctx = cv.getContext("2d")!;
-  const img = ctx.createImageData(W, H);
-  // asse degli anelli di crescita: lontano dal tappo e leggermente inclinato → fiammature
-  const ax = 1.35, az = 0.5;
-  const d = new THREE.Vector3(0.16, 1, 0.07).normalize();
-  const light = [232, 206, 170], dark = [196, 158, 116];
-  let sideY = H / 2;
-  for (let y = 0; y < H; y++) {
-    const v = 1 - y / (H - 1);
-    const fi = v * (profile.length - 1);
-    const i0 = Math.min(profile.length - 2, Math.floor(fi));
-    const f = fi - i0;
-    const r = profile[i0].x + (profile[i0 + 1].x - profile[i0].x) * f;
-    const py = profile[i0].y + (profile[i0 + 1].y - profile[i0].y) * f;
-    if (Math.abs(py - CAP_H * 0.5) < 0.01) sideY = y;
-    for (let x = 0; x < W; x++) {
-      const th = (x / W) * Math.PI * 2;
-      const X = r * Math.sin(th), Z = r * Math.cos(th);
-      const vx = X - ax, vy = py, vz = Z - az;
-      const pr = vx * d.x + vy * d.y + vz * d.z;
-      const rho = Math.hypot(vx - d.x * pr, vy - d.y * pr, vz - d.z * pr);
-      const g = rho * 5.4 + fbm(X * 1.7, py * 0.9, Z * 1.7) * 1.25;
-      // anello di crescita: passaggio morbido, con il legno tardivo più scuro e stretto
-      const late = Math.pow(0.5 - 0.5 * Math.cos(g * Math.PI * 2), 3);
-      const fibre = noise(X * 90, py * 1.6, Z * 90);
-      const mott = fbm(X * 3.2, py * 3.2, Z * 3.2);
-      const t = THREE.MathUtils.clamp(late * 0.42 + fibre * 0.13 + mott * 0.3 - 0.06, 0, 1);
-      const k = (y * W + x) * 4;
-      img.data[k] = light[0] + (dark[0] - light[0]) * t;
-      img.data[k + 1] = light[1] + (dark[1] - light[1]) * t;
-      img.data[k + 2] = light[2] + (dark[2] - light[2]) * t;
-      img.data[k + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  // specchiature tipiche del faggio: piccoli tratti scuri lungo la fibra
-  ctx.strokeStyle = "rgba(150,108,66,0.2)";
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 2600; i++) {
-    const x = Math.random() * W, y = Math.random() * H, l = 2 + Math.random() * 7;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + (Math.random() - 0.5), y + l);
-    ctx.stroke();
-  }
-  // emblema Σ inciso a fuoco, al centro del lato (u = 0.5)
-  const cx = W / 2, cy = sideY;
-  ctx.strokeStyle = "rgba(120,78,40,0.85)";
-  ctx.fillStyle = "rgba(120,78,40,0.9)";
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, 27, 37, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, 27, 13, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, 13, 13, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.font = "600 40px 'Times New Roman', Georgia, serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("Σ", cx, cy + 2);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.anisotropy = 8;
-  return tex;
-}
-
 /* ---------- bottiglia ---------- */
-function Bottle({ state, labels, colors, still = false }: { state: HeroState; labels: string[]; colors: string[]; still?: boolean }) {
+function Bottle({ state, labels, colors, still = false, lite = false }: { state: HeroState; labels: string[]; colors: string[]; still?: boolean; lite?: boolean }) {
   const group = useRef<THREE.Group>(null);
-  const textures = useTexture(labels);
+  // su telefono (lite) le etichette sono a metà risoluzione: pesano un quarto in memoria
+  const textures = useTexture(lite ? labels.map((l) => l.replace(".webp", "-m.webp")) : labels);
+  // venatura del tappo già calcolata e salvata come immagine (vedi src/lib/wood.ts)
+  const wood = useTexture("/textures/wood.webp");
   const { viewport, gl } = useThree();
   const n = labels.length;
 
@@ -172,10 +55,13 @@ function Bottle({ state, labels, colors, still = false }: { state: HeroState; la
   }, [gl]);
 
   const glassGeo = useMemo(() => new THREE.LatheGeometry(glassProfile(), 96), []);
-  const cap = useMemo(() => {
-    const profile = capProfile();
-    return { geo: new THREE.LatheGeometry(profile, 96), map: makeWood(profile) };
-  }, []);
+  const capGeo = useMemo(() => new THREE.LatheGeometry(capProfile(), lite ? 64 : 96), [lite]);
+  useEffect(() => {
+    wood.colorSpace = THREE.SRGBColorSpace;
+    wood.wrapS = THREE.RepeatWrapping;
+    wood.anisotropy = 8;
+    wood.needsUpdate = true;
+  }, [wood]);
 
   const theta = (LABEL_W / (2 * Math.PI * (R + 0.004))) * Math.PI * 2;
   // il logo SEVI è al 72,3% della larghezza dell'etichetta: lo portiamo davanti (verso +Z)
@@ -255,21 +141,26 @@ function Bottle({ state, labels, colors, still = false }: { state: HeroState; la
       <group position={[0, -TOTAL_H / 2, 0]}>
         {/* vetro */}
         <mesh geometry={glassGeo}>
-          <MeshTransmissionMaterial
-            samples={6}
-            resolution={512}
-            transmission={1}
-            thickness={0.35}
-            roughness={0.04}
-            ior={1.46}
-            chromaticAberration={0.02}
-            anisotropicBlur={0.1}
-            distortion={0}
-            color="#f4fbff"
-            attenuationColor="#e6f6ff"
-            attenuationDistance={3}
-            background={bg}
-          />
+          {lite ? (
+            // telefono: vetro semplice, senza il passaggio di rifrazione che raddoppia il lavoro della scheda grafica
+            <meshPhysicalMaterial color="#ffffff" transparent opacity={0.24} roughness={0.06} metalness={0} envMapIntensity={1.3} depthWrite={false} />
+          ) : (
+            <MeshTransmissionMaterial
+              samples={6}
+              resolution={512}
+              transmission={1}
+              thickness={0.35}
+              roughness={0.04}
+              ior={1.46}
+              chromaticAberration={0.02}
+              anisotropicBlur={0.1}
+              distortion={0}
+              color="#f4fbff"
+              attenuationColor="#e6f6ff"
+              attenuationDistance={3}
+              background={bg}
+            />
+          )}
         </mesh>
         {/* etichette: una per isola, tagliate dall'onda */}
         {mats.map((m, i) => (
@@ -288,8 +179,8 @@ function Bottle({ state, labels, colors, still = false }: { state: HeroState; la
           <meshStandardMaterial color="#f1ede4" side={THREE.BackSide} roughness={0.9} />
         </mesh>
         {/* tappo in faggio, con l'emblema rivolto in avanti */}
-        <mesh geometry={cap.geo} position={[0, GLASS_H - 0.005, 0]} rotation={[0, Math.PI, 0]}>
-          <meshStandardMaterial map={cap.map} bumpMap={cap.map} bumpScale={0.12} roughness={0.72} metalness={0} />
+        <mesh geometry={capGeo} position={[0, GLASS_H - 0.005, 0]} rotation={[0, Math.PI, 0]}>
+          <meshStandardMaterial map={wood} bumpMap={lite ? undefined : wood} bumpScale={0.12} roughness={0.72} metalness={0} />
         </mesh>
       </group>
     </group>
@@ -297,14 +188,16 @@ function Bottle({ state, labels, colors, still = false }: { state: HeroState; la
 }
 
 export default function BottleCanvas({ state, labels, colors, still = false }: { state: HeroState; labels: string[]; colors: string[]; still?: boolean }) {
+  // versione leggera per telefoni e tablet: meno pixel, texture piccole, vetro semplice
+  const [lite] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 820px), (pointer: coarse)").matches);
   return (
-    <Canvas flat dpr={[1, 2]} camera={{ fov: FOV, position: [0, 0, CAM_Z], near: 0.1, far: 40 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: still }}>
+    <Canvas flat dpr={lite ? [1, 1.5] : [1, 2]} camera={{ fov: FOV, position: [0, 0, CAM_Z], near: 0.1, far: 40 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: still, powerPreference: "high-performance" }}>
       <ambientLight intensity={0.55} />
       <directionalLight position={[2.5, 3, 4]} intensity={1.5} />
       <directionalLight position={[-3, 1.5, 2]} intensity={0.5} />
       <Suspense fallback={null}>
-        <Bottle state={state} labels={labels} colors={colors} still={still} />
-        <Environment resolution={256} frames={1}>
+        <Bottle state={state} labels={labels} colors={colors} still={still} lite={lite} />
+        <Environment resolution={lite ? 128 : 256} frames={1}>
           <mesh scale={30}>
             <sphereGeometry args={[1, 32, 16]} />
             <meshBasicMaterial color="#aeb9c2" side={THREE.BackSide} />

@@ -163,7 +163,7 @@ export function ProductPage({ slug }: { slug: Product["slug"] }) {
           ))}
         </div>
         <div className="pd-canvas">
-          <BottleCanvas state={state} labels={[p.label + ".webp"]} colors={[p.bg]} />
+          {entered && <BottleCanvas state={state} labels={[p.label + ".webp"]} colors={[p.bg]} />}
         </div>
         <figure className={`pd-mini ${size === "5" ? "is-on" : ""}`} aria-hidden={size !== "5"}>
           <img src={p.mini.img} alt="" loading="lazy" />
