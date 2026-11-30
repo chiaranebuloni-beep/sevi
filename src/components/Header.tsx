@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { extras, linePrice, products, sizeLabel } from "@/data/products";
 import Wordmark from "./Wordmark";
 import Doodle from "./Doodle";
+import { keepEntry } from "./AgeGate";
 import { useCart, useI18n } from "./Providers";
 
 import sSun from "@/art/s-sun.json";
@@ -40,7 +41,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="header-tools">
-          <Link href={swap} className="header-lang mono" aria-label={other === "en" ? "English" : "Italiano"}>
+          <Link href={swap} onClick={keepEntry} className="header-lang mono" aria-label={other === "en" ? "English" : "Italiano"}>
             {other.toUpperCase()}
           </Link>
           <button className="header-cart" onClick={() => cart.setOpen(true)} aria-label={t.nav.cart}>

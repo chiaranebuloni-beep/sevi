@@ -12,9 +12,15 @@ import zBoat from "@/art/z-boat.json";
 import sCloud2 from "@/art/s-cloud2.json";
 import sSun from "@/art/s-sun.json";
 
-const KEY = "sevi-18";
 type Phase = "checking" | "open" | "denied" | "leaving" | "done";
 
+/* La verifica si ripete a ogni nuovo accesso (come engine.land): sul dispositivo non resta memoria.
+   Vale finché la pagina è aperta. Il cambio lingua la ricarica, quindi porta con sé un lasciapassare di pochi secondi. */
+const PASS = "sevi-18-lingua";
+let entered = false;
+export function keepEntry() {
+  if (entered) sessionStorage.setItem(PASS, String(Date.now()));
+}
 
 export default function AgeGate() {
   const { t, lang } = useI18n();
@@ -23,7 +29,10 @@ export default function AgeGate() {
 
   useEffect(() => {
     const html = document.documentElement;
-    if (localStorage.getItem(KEY) === "1") {
+    const stamp = Number(sessionStorage.getItem(PASS));
+    sessionStorage.removeItem(PASS);
+    if (stamp && Date.now() - stamp < 15000) entered = true;
+    if (entered) {
       html.dataset.entered = "1";
       window.dispatchEvent(new Event("sevi:enter"));
       setPhase("done");
@@ -37,7 +46,7 @@ export default function AgeGate() {
   const enter = () => {
     if (phase !== "open" && phase !== "denied") return;
     setPhase("leaving");
-    localStorage.setItem(KEY, "1");
+    entered = true;
     const el = root.current!;
     const html = document.documentElement;
     // Nessuna tenda di passaggio: la verifica sfuma e sotto parte l'ingresso della bottiglia.
