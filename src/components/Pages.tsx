@@ -411,20 +411,33 @@ const POST_COLORS: Record<string, string> = { News: "#1c6ab0", Evento: "#e7287a"
 
 export function JournalPage() {
   const { t } = useI18n();
+  // il primo articolo sta in evidenza nella testata, gli altri in elenco
+  const [top, ...rest] = t.journal.posts;
   return (
     <main>
-      {/* testata blu con disegni rosa: il giallo-arancio non piaceva */}
-      <section className="ph ph-blue">
-        <p className="eyebrow mono" data-reveal>{t.journal.eyebrow}</p>
-        <h1 className="display ph-title">
-          <Lines lines={t.journal.title} />
-        </h1>
-        <p className="ph-text" data-reveal>{t.journal.text}</p>
-        <Doodle art={sFish} className="ph-d ph-d2" />
-        <Doodle art={zZig} className="ph-d ph-d1" tint="#e7287a" />
+      {/* testata blu: testo a sinistra, a destra l'articolo più recente (la testata con il solo testo era vuota) */}
+      <section className="ph ph-blue jr-hero">
+        <div>
+          <p className="eyebrow mono" data-reveal>{t.journal.eyebrow}</p>
+          <h1 className="display ph-title">
+            <Lines lines={t.journal.title} />
+          </h1>
+          <p className="ph-text" data-reveal>{t.journal.text}</p>
+        </div>
+        <a className="jr-feat" href={top.u} target="_blank" rel="noreferrer" data-reveal>
+          <img src="/photos/3.webp" alt="" />
+          <span className="jr-feat-body">
+            <span className="jr-tag display" style={{ background: POST_COLORS[top.c] ?? "#1d1d1b" }}>
+              {top.c}
+            </span>
+            <b className="display">{top.t}</b>
+            <span className="mono">{t.journal.read} →</span>
+          </span>
+        </a>
+        <Doodle art={zZig} className="ph-d ph-d1 jr-zig" tint="#e7287a" />
       </section>
       <section className="jr-list">
-        {t.journal.posts.map((a, i) => (
+        {rest.map((a, i) => (
           <a className="jr-row" key={i} href={a.u} target="_blank" rel="noreferrer" data-reveal>
             <span className="mono jr-n">0{i + 1}</span>
             <span className="jr-c display" style={{ background: POST_COLORS[a.c] ?? "#1d1d1b" }}>
