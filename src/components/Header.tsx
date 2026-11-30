@@ -40,7 +40,13 @@ export default function Header() {
             {other.toUpperCase()}
           </Link>
           <button className="header-cart" onClick={() => cart.setOpen(true)} aria-label={t.nav.cart}>
-            <span>{t.nav.cart}</span>
+            <svg className="header-bag" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M11.4 14.6V10.2c0-6 9-6.200 9.200-.1v4.500" />
+              <path d="M6.900 12.500c5.800-.5 12.300-.5 18.300.1l1.300 13.300c.1 1.400-.7 2.200-2 2.200l-16.800.1c-1.400 0-2.200-.9-2.100-2.300Z" />
+              <ellipse cx="13" cy="20.4" rx="1.300" ry="1.900" fill="currentColor" stroke="none" />
+              <ellipse cx="19" cy="20.4" rx="1.300" ry="1.900" fill="currentColor" stroke="none" />
+              <path d="M27.200 6.600l1.900-1.900M28.600 10.400h2.200M24.300 4.200l.5-2.300" strokeWidth="2.200" />
+            </svg>
             <b className="mono">{cart.count}</b>
           </button>
           <button className="header-burger" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label={menu ? t.nav.close : t.nav.menu}>

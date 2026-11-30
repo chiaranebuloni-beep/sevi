@@ -139,18 +139,15 @@ export function ProductPage({ slug }: { slug: Product["slug"] }) {
 
   return (
     <main
-      className="pd"
+      className={`pd ${p.fg === "#ffffff" ? "" : "is-light"}`}
       style={
         {
           "--bg": p.bg,
           "--fg": p.fg,
           "--accent": p.accent,
+          // un solo colore oltre a quello principale: il primo della tavolozza dell'etichetta
           "--p1": p.pal[0][0],
           "--p1f": p.pal[0][1],
-          "--p2": p.pal[1][0],
-          "--p2f": p.pal[1][1],
-          "--p3": p.pal[2][0],
-          "--p3f": p.pal[2][1],
         } as CSSProperties
       }
     >
@@ -298,7 +295,7 @@ export function ProductPage({ slug }: { slug: Product["slug"] }) {
 /* ============================================================ CHI SIAMO */
 export function AboutPage() {
   const { t, lang } = useI18n();
-  const colors = ["#44b8db", "#ff5700", "#1d1d1b"];
+  const colors = ["#44b8db", "#e7287a", "#1d1d1b"];
   return (
     <main>
       <section className="ph ph-blue">
@@ -313,16 +310,17 @@ export function AboutPage() {
             </span>
           ))}
         </h1>
-        <p className="ph-text" data-reveal>{t.about.intro}</p>
-        <Doodle art={sCloud1} className="ph-d ph-d1" />
-        <Doodle art={zMascot} className="ph-d ph-d3" />
+        <p className="ph-text ab-intro" data-reveal>{t.about.intro}</p>
+        <Doodle art={sCloud1} className="ph-d ph-d1 ab-cloud" />
+        <Doodle art={zMascot} className="ph-d ph-d3 ab-mascot" />
       </section>
 
       <section className="ab-story">
         <figure className="ab-photo" data-reveal>
           <img src="/photos/4.webp" alt="" loading="lazy" />
         </figure>
-        <div>
+        {/* il testo è giustificato e largo esattamente quanto il titolo */}
+        <div className="ab-copy">
           <h2 className="display">
             <Lines lines={t.about.storyTitle} />
           </h2>
@@ -386,14 +384,15 @@ export function JournalPage() {
   const { t } = useI18n();
   return (
     <main>
-      <section className="ph ph-yellow">
+      {/* testata blu con disegni rosa: il giallo-arancio non piaceva */}
+      <section className="ph ph-blue">
         <p className="eyebrow mono" data-reveal>{t.journal.eyebrow}</p>
         <h1 className="display ph-title">
           <Lines lines={t.journal.title} />
         </h1>
         <p className="ph-text" data-reveal>{t.journal.text}</p>
-        <Doodle art={sFish} className="ph-d ph-d2" ink="#1d1d1b" tint="#1d1d1b" />
-        <Doodle art={zZig} className="ph-d ph-d1" />
+        <Doodle art={sFish} className="ph-d ph-d2" />
+        <Doodle art={zZig} className="ph-d ph-d1" tint="#e7287a" />
       </section>
       <section className="jr-list">
         {t.journal.posts.map((a, i) => (
@@ -578,16 +577,26 @@ export function VenuesPage() {
       </section>
 
       <section className="vn-form" id="contatto">
-        <div>
+        <div className="vn-form-side">
           <h2 className="display">
             <Lines lines={v.formTitle} />
           </h2>
           <p className="vn-form-text" data-reveal>{v.formText}</p>
-          <dl className="vn-direct" data-reveal>
-            <dt className="mono">{v.direct}</dt>
-            <dd><a href="mailto:aleksander@sevigin.it">aleksander@sevigin.it</a></dd>
-            <dd><a href="tel:+393406549068">+39 340 6549068</a></dd>
-          </dl>
+          {/* contatti diretti a riquadri, come nella pagina Contatti: la lista semplice era "troppo basic" */}
+          <div className="ct-tiles vn-tiles">
+            <div className="ct-tile ct-tile-wide" data-reveal>
+              <b className="display">{v.direct}</b>
+              <Doodle art={zMascot} className="ct-mascot" />
+            </div>
+            <a className="ct-tile" href="mailto:aleksander@sevigin.it" data-reveal>
+              <span className="mono">{t.contact.email}</span>
+              <b>aleksander@sevigin.it</b>
+            </a>
+            <a className="ct-tile" href="tel:+393406549068" data-reveal>
+              <span className="mono">{t.contact.phoneL}</span>
+              <b>+39 340 6549068</b>
+            </a>
+          </div>
         </div>
         <form
           className="ct-form ct-box ct-box-sky"

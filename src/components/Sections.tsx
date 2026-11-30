@@ -355,44 +355,49 @@ export function Footer() {
         <div className="ft-brand">
           {/* logo ufficiale completo (sigma, SEVI, Premium Spirits) in bianco, senza oro: richiesta dell'utente */}
           <img className="ft-logo" src="/logo/sevi-premium-spirits-white.svg" alt="Sevi Premium Spirits" />
-          <a className="ft-ig" href="https://www.instagram.com/sevi.spirits/" target="_blank" rel="noreferrer">
-            <Ico n="ig" />
-            @sevi.spirits
-          </a>
         </div>
-        <nav className="ft-nav">
-          <Link href={`/${lang}/shop`}>{t.nav.shop}</Link>
-          <Link href={`/${lang}/chi-siamo`}>{t.nav.about}</Link>
-          <Link href={`/${lang}/journal`}>{t.nav.journal}</Link>
-          <Link href={`/${lang}/locali`}>{t.nav.venues}</Link>
-          <Link href={`/${lang}/contatti`}>{t.nav.contact}</Link>
-        </nav>
-        {/* tutti i contatti, come nella pagina Contatti */}
+        <div>
+          <h3 className="ft-h">{t.nav.menu}</h3>
+          <nav className="ft-nav">
+            <Link href={`/${lang}/shop`}>{t.nav.shop}</Link>
+            <Link href={`/${lang}/chi-siamo`}>{t.nav.about}</Link>
+            <Link href={`/${lang}/journal`}>{t.nav.journal}</Link>
+            <Link href={`/${lang}/locali`}>{t.nav.venues}</Link>
+            <Link href={`/${lang}/contatti`}>{t.nav.contact}</Link>
+          </nav>
+        </div>
+        {/* tutti i contatti, ognuno in una pillola con la sua icona (richiesta dell'utente: "tutto così") */}
+        <div>
+        <h3 className="ft-h">{t.nav.contact}</h3>
         <ul className="ft-contacts">
           {mails.map(([label, mail]) => (
             <li key={mail}>
-              <Ico n="mail" />
-              <span>
-                <small className="mono">{label}</small>
-                <a href={`mailto:${mail}`}>{mail}</a>
-              </span>
+              <a className="ft-pill" href={`mailto:${mail}`} title={label} aria-label={`${label}: ${mail}`}>
+                <Ico n="mail" />
+                {mail}
+              </a>
             </li>
           ))}
           <li>
-            <Ico n="phone" />
-            <span>
-              <small className="mono">{t.contact.phoneL}</small>
-              <a href="tel:+393406549068">+39 340 6549068</a>
-            </span>
+            <a className="ft-pill" href="tel:+393406549068" title={t.contact.phoneL}>
+              <Ico n="phone" />
+              +39 340 6549068
+            </a>
           </li>
           <li>
-            <Ico n="pin" />
-            <span>
-              <small className="mono">{t.contact.address}</small>
-              A.M.G. S.r.l.s., via Fontana 26, 23885 Calco (LC)
+            <a className="ft-pill" href="https://www.instagram.com/sevi.spirits/" target="_blank" rel="noreferrer" title="Instagram">
+              <Ico n="ig" />
+              @sevi.spirits
+            </a>
+          </li>
+          <li>
+            <span className="ft-pill" title={t.contact.address}>
+              <Ico n="pin" />
+              via Fontana 26, 23885 Calco (LC)
             </span>
           </li>
         </ul>
+        </div>
         <form
           className="ft-news"
           onSubmit={(e) => {
